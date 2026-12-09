@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test de Stroop</title>
-<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue uniquement à la voix : un mot de couleur s'affiche dans une autre couleur d'encre, et il faut dire au micro la couleur de l'encre, pas le mot. Le micro valide la bonne réponse, et un compte à rebours de 30, 60 ou 90 secondes compte les bonnes réponses et les erreurs. Présenté comme une console portable à deux écrans tenue comme un livre.">
+<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue uniquement à la voix : un mot de couleur s'affiche dans une autre couleur d'encre, et il faut dire au micro la couleur de l'encre, pas le mot. Le micro valide la bonne réponse, et un compte à rebours de 30, 60 ou 90 secondes compte les bonnes réponses et les erreurs. Chaque joueur a son pseudo et ses records ; on peut ajouter ou retirer des joueurs et remettre les scores à zéro. Présenté comme une console portable à deux écrans tenue comme un livre.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,8 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .dot.on{background:var(--bad);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #e3161b33}}
 .heard{display:block;color:#5b6270;font-style:italic;min-height:1.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.best{font-size:14px;color:#3a3f48}
+.best{font-size:14px;color:#3a3f48;display:flex;flex-direction:column}
+.best b{font-size:18px;color:#14161a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <div class="ds">
 <section class="scr" id="left" aria-label="Écran des scores">
@@ -62,7 +63,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
     <div><p class="lbl">Bonnes réponses</p><div class="big" id="score" style="color:var(--ok)">0</div></div>
   </div>
   <div class="bar"><i id="bar"></i></div>
-  <div class="row"><div><p class="lbl">Erreurs</p><div style="font-size:24px;font-weight:800;color:var(--bad)" id="err">0</div></div><div class="best" id="best"></div></div>
+  <div class="row"><div><p class="lbl">Erreurs</p><div style="font-size:24px;font-weight:800;color:var(--bad)" id="err">0</div></div><div class="best"><span class="lbl">Joueur</span><b id="who">Invité</b><span id="best"></span></div></div>
   <div><p class="lbl" style="margin-bottom:6px">Durée</p>
     <div class="chips" id="durs"><button class="chip" data-d="30" aria-pressed="true">30 s</button><button class="chip" data-d="60" aria-pressed="false">60 s</button><button class="chip" data-d="90" aria-pressed="false">90 s</button></div></div>
   <div class="mic" id="mic"><i class="dot" id="dot"></i><div style="flex:1"><b id="micState">Micro : préparation…</b><span class="heard" id="heard"></span></div></div>
@@ -94,6 +95,39 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
   </div>
 </section>
 </div>
+
+<style>
+.pl{margin-top:18px;background:light-dark(#fff,#1f2229);border-radius:18px;padding:16px;box-shadow:0 10px 30px -20px #0005}
+.plh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.pl h2{font-size:22px;margin:0;font-weight:800}
+.lnk{min-height:44px;border:0;background:none;color:var(--bad);font-weight:600;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.addf{display:flex;gap:8px;margin:10px 0 0}
+.addf input{flex:1;min-height:48px;font:inherit;font-size:16px;padding:0 14px;border:2px solid light-dark(#c9ced6,#4a505b);border-radius:10px;background:var(--bg);color:var(--ink)}
+.addf input:focus{outline:3px solid #1f4fe0;outline-offset:1px}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700}
+.hint{min-height:1.4em;margin:6px 0 4px;font-size:14px;color:var(--muted)}
+.hint.err{color:var(--bad)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:8px 10px;border-radius:12px;border:2px solid transparent;background:light-dark(#f2f4f7,#2a2e36)}
+.pr.me{border-color:var(--ink)}
+.rk{width:28px;text-align:center;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.sel{all:unset;cursor:pointer;display:block;min-height:44px;border-radius:8px}
+.sel:focus-visible{outline:3px solid #1f4fe0}
+.nm{display:block;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sc b{color:var(--ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mini{min-height:40px;padding:0 10px;border-radius:8px;border:2px solid light-dark(#c9ced6,#4a505b);background:transparent;color:var(--ink);font-size:13px;font-weight:600}
+.mini.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+.empty{color:var(--muted);font-size:15px;margin:4px 0}
+@media(max-width:480px){.pr{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start;padding-left:40px}}
+</style>
+<section class="pl" aria-label="Joueurs">
+  <div class="plh"><h2>Joueurs</h2><button class="lnk" id="resetAll" type="button">Remettre tous les scores à zéro</button></div>
+  <form class="addf" id="addF"><input id="nick" maxlength="20" placeholder="Pseudo du joueur" autocomplete="off" aria-label="Pseudo du nouveau joueur"><button class="btn">Ajouter</button></form>
+  <p class="hint" id="hint">Touche un joueur pour que ce soit son tour. Le classement suit la durée choisie.</p>
+  <ol class="list" id="list"></ol>
+</section>
 <p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les quatre couleurs : bleu, noir, jaune, rouge.</p>
 </div>
 
@@ -105,14 +139,63 @@ const stage=$('stage'),stopB=$('stop');
 let dur=30,phase='idle',tEnd=0,score=0,errs=0,cur=null,raf=0,mic=null,micReady=false,consumed=0;
 // phase: idle | waiting (micro en cours d'ouverture) | countdown | running
 
-const bestKey=d=>'stroop-best-'+d;
-function getBest(d){try{return +localStorage.getItem(bestKey(d))||0}catch(e){return 0}}
-function setBest(d,v){try{localStorage.setItem(bestKey(d),v)}catch(e){}}
-function showBest(){const b=getBest(dur);$('best').textContent=b?`Record (${dur} s) : ${b}`:`Pas encore de record en ${dur} s`}
-showBest();
+// joueurs et scores, gardés dans ce navigateur
+const PK='stroop-players',CK='stroop-current';
+function load(){try{const a=JSON.parse(localStorage.getItem(PK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&typeof x.name==='string').map(x=>({id:x.id,name:x.name,best:x.best||{},games:+x.games||0})):[]}catch(e){return[]}}
+let players=load(),curId=null;try{curId=localStorage.getItem(CK)}catch(e){}
+if(!players.some(x=>x.id===curId))curId=players[0]?players[0].id:null;
+function save(){try{localStorage.setItem(PK,JSON.stringify(players));localStorage.setItem(CK,curId||'')}catch(e){}}
+const me=()=>players.find(x=>x.id===curId)||null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const bestOf=(x,d)=>+(x.best&&x.best[d])||0;
+let armed=null,armT=0;
+function hint(t,bad){$('hint').textContent=t;$('hint').classList.toggle('err',!!bad)}
+function showBest(){
+  const m=me();$('who').textContent=m?m.name:'Invité';
+  const b=m?bestOf(m,dur):0;
+  $('best').textContent=!m?'score non enregistré':b?`Record (${dur} s) : ${b}`:`Pas encore de record en ${dur} s`;
+}
+function render(){
+  showBest();
+  const L=$('list');
+  if(!players.length){L.innerHTML='<li class="empty">Aucun joueur pour l\'instant. Ajoute un pseudo pour garder les scores de chacun.</li>';return}
+  const sorted=[...players].sort((a,b)=>bestOf(b,dur)-bestOf(a,dur)||a.name.localeCompare(b.name,'fr'));
+  L.innerHTML=sorted.map((x,i)=>{
+    const sc=[30,60,90].map(d=>`${d} s : <b>${bestOf(x,d)}</b>`).join(' · ');
+    const a=k=>armed===k+x.id;
+    return `<li class="pr${x.id===curId?' me':''}"><span class="rk">${i+1}</span>
+      <button class="sel" data-act="sel" data-id="${esc(x.id)}" aria-pressed="${x.id===curId}"><span class="nm">${esc(x.name)}${x.id===curId?' · à toi de jouer':''}</span><span class="sc">${sc} · ${x.games} partie${x.games>1?'s':''}</span></button>
+      <span class="acts"><button class="mini${a('zero')?' arm':''}" data-act="zero" data-id="${esc(x.id)}">${a('zero')?'Confirmer ?':'Scores à zéro'}</button><button class="mini${a('del')?' arm':''}" data-act="del" data-id="${esc(x.id)}">${a('del')?'Confirmer ?':'Retirer'}</button></span></li>`}).join('');
+}
+// un clic arme le bouton, un second clic dans les 3 s confirme
+function arm(k){if(armed===k){armed=null;clearTimeout(armT);return true}armed=k;clearTimeout(armT);armT=setTimeout(()=>{armed=null;render();$('resetAll').textContent='Remettre tous les scores à zéro'},3000);return false}
+$('addF').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');
+  if(!n)return hint('Écris un pseudo.',true);
+  if(players.some(x=>x.name.toLowerCase()===n.toLowerCase()))return hint(`« ${n} » existe déjà.`,true);
+  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,best:{},games:0};
+  players.push(x);if(phase==='idle')curId=x.id;save();$('nick').value='';hint(phase==='idle'?`${n} est ajouté, c'est son tour.`:`${n} est ajouté.`);render();
+});
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const x=players.find(p=>p.id===b.dataset.id);if(!x)return;const act=b.dataset.act;
+  if(phase!=='idle')return hint('Attends la fin de la partie.',true);
+  if(act==='sel'){curId=x.id;armed=null;save();hint(`C'est au tour de ${x.name}.`);render();return}
+  if(!arm(act+x.id)){hint(act==='del'?`Touche encore « Confirmer ? » pour retirer ${x.name}.`:`Touche encore « Confirmer ? » pour effacer les scores de ${x.name}.`);render();return}
+  if(act==='del'){players=players.filter(p=>p!==x);if(curId===x.id)curId=players[0]?players[0].id:null;hint(`${x.name} est retiré.`)}
+  else{x.best={};x.games=0;hint(`Les scores de ${x.name} sont remis à zéro.`)}
+  save();render();
+});
+$('resetAll').addEventListener('click',()=>{
+  if(phase!=='idle')return hint('Attends la fin de la partie.',true);
+  if(!players.length)return hint('Aucun joueur.',true);
+  if(!arm('all')){$('resetAll').textContent='Sûr ? Touche encore pour tout effacer';return}
+  $('resetAll').textContent='Remettre tous les scores à zéro';
+  for(const x of players){x.best={};x.games=0}save();hint('Tous les scores sont remis à zéro.');render();
+});
+render();
 
 $('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||phase!=='idle')return;dur=+b.dataset.d;
-  for(const c of $('durs').children)c.setAttribute('aria-pressed',c===b);$('time').textContent=dur;showBest()});
+  for(const c of $('durs').children)c.setAttribute('aria-pressed',c===b);$('time').textContent=dur;render()});
 
 function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList.toggle('on',!!on)}
 function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':''}
@@ -197,9 +280,13 @@ function end(how){
   if(mic)mic.stop();
   if(how==='lost'&&was!=='running'){showError('lost');return}
   let rec='';
-  if(how==='done'){const b=getBest(dur);if(score>b){setBest(dur,score);rec='<p class="msg"><b>Nouveau record !</b></p>'}showBest()}
+  if(how==='done'){$('bar').style.width='0%';$('time').textContent=0}
+  const m=me();
+  if(how==='done'&&m){const b=bestOf(m,dur);m.games++;if(score>b){m.best[dur]=score;rec=`<p class="msg"><b>Nouveau record pour ${esc(m.name)} !</b></p>`}save();render()}
+  if(how==='done'&&!m)rec='<p class="msg">Ajoute un joueur en dessous pour garder tes scores.</p>';
+  else if(how==='done'&&players.length>1)rec+='<p class="msg" style="margin-bottom:12px">Touche le joueur suivant dans la liste, puis Encore.</p>';
   const head=how==='done'?'':`<p class="msg${how==='lost'?' err':''}" style="margin:0 auto 10px">${how==='lost'?why.lost:'Partie arrêtée.'}</p>`;
-  stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res"><b>${score}</b>bonne${score>1?'s':''} réponse${score>1?'s':''}${how==='done'?` en ${dur} s`:''}<br><span style="color:#e3161b">${errs} erreur${errs>1?'s':''}</span></p>`)+rec+`<button class="cta" id="go">Encore</button>`;
+  stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res">${m?esc(m.name)+'<br>':''}<b>${score}</b>bonne${score>1?'s':''} réponse${score>1?'s':''}${how==='done'?` en ${dur} s`:''}<br><span style="color:#e3161b">${errs} erreur${errs>1?'s':''}</span></p>`)+rec+`<button class="cta" id="go">Encore</button>`;
 }
 
 stage.addEventListener('click',e=>{if(e.target.id==='go')start()});

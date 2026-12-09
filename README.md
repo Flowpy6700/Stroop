@@ -12,11 +12,26 @@ Exemple : le mot **Bleu** écrit en rouge, il faut dire « rouge ».
 2. Clique sur **Commencer** et autorise le micro si le navigateur le demande.
 3. Après le décompte 3‑2‑1, dis la couleur de l'encre de chaque mot.
 4. Une bonne réponse affiche ✓ et passe au mot suivant. Une mauvaise couleur affiche ✗ et compte une erreur.
-5. À la fin, ton score s'affiche. Le meilleur score de chaque durée est gardé dans le navigateur.
+5. À la fin, ton score s'affiche et ton record est mis à jour si tu l'as battu.
 
 Les quatre couleurs sont **bleu**, **noir**, **jaune** et **rouge**. Le micro accepte aussi « bleue », « noire », « rouges »…
 
 Le bouton **Arrêter** interrompt la partie à tout moment.
+
+## Joueurs et scores
+
+Sous la console, la partie **Joueurs** garde les scores de chacun :
+
+- **Ajouter** : écris un pseudo et touche Ajouter. Le nouveau joueur devient celui qui joue.
+- **Choisir qui joue** : touche le nom d'un joueur avant de lancer la partie. Son nom s'affiche sur l'écran de gauche.
+- **Classement** : les joueurs sont classés selon leur record pour la durée choisie, avec leurs records en 30, 60 et 90 s et le nombre de parties jouées.
+- **Scores à zéro** : efface les records d'un joueur. Touche deux fois pour confirmer.
+- **Retirer** : supprime un joueur. Touche deux fois pour confirmer.
+- **Remettre tous les scores à zéro** : efface les records de tout le monde, sans retirer les joueurs.
+
+Seules les parties allées jusqu'au bout comptent. Sans joueur, on joue en invité et le score n'est pas gardé.
+
+Les joueurs et les scores sont enregistrés **dans le navigateur du téléphone ou de l'ordinateur** : ils restent quand on ferme la page, mais ne passent pas d'un appareil à l'autre. Vider les données du site dans Chrome les efface.
 
 ## Navigateurs compatibles
 
