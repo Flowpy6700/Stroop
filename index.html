@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test de Stroop</title>
-<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue uniquement à la voix : un mot de couleur s'affiche dans une autre couleur d'encre, et il faut dire au micro la couleur de l'encre, pas le mot. Le micro valide la bonne réponse, et un compte à rebours de 30, 60 ou 90 secondes compte les bonnes réponses et les erreurs. Chaque joueur a son pseudo et ses records ; on peut ajouter ou retirer des joueurs et remettre les scores à zéro. Présenté comme une console portable à deux écrans tenue comme un livre.">
+<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue à la voix : un mot de couleur s'affiche dans une autre couleur d'encre, et il faut dire au micro la couleur de l'encre. Chrono ou mort subite, trois niveaux, couleurs adaptées aux daltoniens, test du micro et records par joueur. On peut jouer sur un seul téléphone ou en ligne, en invitant ses amis avec un lien. Présenté comme une console portable à deux écrans tenue comme un livre.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -47,6 +47,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #c9ced6;background:#fff;color:#14161a;font-weight:600}
 .chip[aria-pressed=true]{border-color:#14161a;background:#14161a;color:#fff}
+.chips.off{opacity:.35;pointer-events:none}
 .mic{font-size:14px;padding:8px 10px;border-radius:8px;background:#f2f4f7;color:#3a3f48;margin-top:auto;display:flex;gap:10px;align-items:flex-start}
 .mic b{font-weight:600}
 .dot{flex:none;width:12px;height:12px;border-radius:50%;background:#b3b9c3;margin-top:5px}
@@ -66,8 +67,8 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 <div class="ds">
 <section class="scr" id="left" aria-label="Écran des scores">
   <div class="row">
-    <div><p class="lbl">Temps</p><div class="big" id="time">30</div></div>
-    <div><p class="lbl">Bonnes réponses</p><div class="big" id="score" style="color:var(--ok)">0</div></div>
+    <div><p class="lbl" id="timeLbl">Temps</p><div class="big" id="time">30</div></div>
+    <div><p class="lbl">Points</p><div class="big" id="score" style="color:var(--ok)">0</div></div>
   </div>
   <div class="bar"><i id="bar"></i></div>
   <div class="row"><div><p class="lbl">Erreurs</p><div style="font-size:24px;font-weight:800;color:var(--bad)" id="err">0</div></div><div class="best"><span class="lbl">Joueur</span><b id="who">Invité</b><span id="best"></span></div></div>
@@ -80,7 +81,21 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 <style>
 #right{align-items:center;justify-content:center;text-align:center;padding:14px}
 .stop{position:absolute;top:8px;left:8px;min-height:40px;padding:0 14px;border:2px solid #8a909b;background:#f2f4f7;color:#14161a;border-radius:4px;font-weight:600;display:none}
-.word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(48px,12vw,104px);line-height:1;font-weight:700;letter-spacing:-.01em;-webkit-text-stroke:2px #14161a;paint-order:stroke fill;overflow-wrap:anywhere}
+.word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(48px,12vw,104px);line-height:1;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.word.lt{-webkit-text-stroke:2px #14161a;paint-order:stroke fill}
+.hard{transform:translate(var(--x),var(--y)) scale(var(--s));animation:drift 1.4s ease-in-out infinite alternate}
+.hard .word{padding:.06em .22em;border-radius:14px}
+@keyframes drift{to{translate:var(--dx) var(--dy)}}
+.mark.sm{font-size:34px}
+#right{overflow-y:auto}
+.stats{font-size:14px;color:#3a3f48;margin:0 auto 10px;max-width:34ch;line-height:1.5}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #14161a66;vertical-align:-1px;margin:0 3px 0 2px}
+.hist{display:flex;align-items:flex-end;gap:4px;height:44px;justify-content:center}
+.hist i{width:14px;background:#c9ced6;border-radius:3px 3px 0 0}.hist i.last{background:#18a058}
+.tgrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:340px;margin:0 auto}
+.tc{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:20px;border:2px solid #c9ced6;font-weight:600;font-size:15px}
+.tc.ok{border-color:#18a058;background:#18a05818}
+.tc .sw{width:16px;height:16px;border-radius:50%}
 .mark{height:70px;font-size:64px;line-height:70px;font-weight:800;opacity:0;transition:opacity .15s}
 .mark.on{opacity:1}
 .cta{min-height:56px;padding:0 34px;border:3px solid #14161a;background:#fff;color:#14161a;font-size:26px;font-weight:800;border-radius:6px;box-shadow:4px 4px 0 #14161a}
@@ -88,7 +103,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .msg{max-width:30ch;color:#3a3f48;margin:14px auto 0;font-size:15px}
 .msg.err{color:#b3120f}
 .res{font-size:20px;margin:0 0 18px}
-.res b{font-size:56px;display:block;line-height:1.1;color:var(--ok)}
+.res b{font-size:52px;display:block;line-height:1.1;color:var(--ok)}
 .shake{animation:sh .25s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .note{font-size:14px;color:var(--muted);margin:14px 0 0;max-width:70ch}
@@ -129,10 +144,28 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .empty{color:var(--muted);font-size:15px;margin:4px 0}
 @media(max-width:480px){.pr{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start;padding-left:40px}}
 </style>
+<style>
+.cfgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 20px;margin-top:10px}
+.pl .chip{background:transparent;color:var(--ink);border-color:light-dark(#c9ced6,#4a505b)}
+.pl .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbl2{font-size:13px;color:var(--muted);margin:0 0 6px}
+.pl .sw{border-color:light-dark(#14161a66,#ffffff88)}
+.btn2{min-height:48px;margin-top:6px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+</style>
+<section class="pl" id="cfgp" aria-label="Réglages de la partie">
+  <div class="plh"><h2>Réglages</h2><button class="btn2" id="mtest" type="button">🎙 Tester le micro</button></div>
+  <div class="cfgg">
+    <div><p class="lbl2">Niveau</p><div class="chips" id="lvls"><button class="chip" data-v="facile">Facile · 4 couleurs</button><button class="chip" data-v="normal">Normal</button><button class="chip" data-v="difficile">Difficile · le mot bouge</button></div></div>
+    <div><p class="lbl2">Mode</p><div class="chips" id="sds"><button class="chip" data-v="0">Chrono</button><button class="chip" data-v="1">Mort subite</button></div></div>
+    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="dalto">Couleurs pour daltoniens</button><button class="chip" id="snd">Son</button></div></div>
+  </div>
+  <p class="hint" id="cfgHint"></p>
+</section>
 <section class="pl" id="pl" aria-label="Joueurs">
   <div class="plh"><h2>Joueurs</h2><button class="lnk" id="resetAll" type="button">Remettre tous les scores à zéro</button></div>
   <form class="addf" id="addF"><input id="nick" maxlength="20" placeholder="Pseudo du joueur" autocomplete="off" aria-label="Pseudo du nouveau joueur"><button class="btn">Ajouter</button></form>
-  <p class="hint" id="hint">Touche un joueur pour que ce soit son tour. Le classement suit la durée choisie.</p>
+  <p class="hint" id="hint">Touche un joueur pour que ce soit son tour.</p>
+  <p class="lbl2" id="rkl"></p>
   <ol class="list" id="list"></ol>
 </section>
 <style>
@@ -155,46 +188,61 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
   <div class="plh"><h2>Partie en ligne</h2><span class="net" id="net"></span></div>
   <div id="onlBody"></div>
 </section>
-<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les 11 couleurs : bleu, noir, jaune, rouge, rose, marron, gris, violet, vert, orange, blanc. Bloqué sur un mot ? Dis « passe » ou « suivant » pour le sauter.</p>
+<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Bloqué sur un mot ? Dis « passe » ou « suivant » pour le sauter.</p>
 </div>
 
 <script>
 {
-const C=[{n:'bleu',c:'#1f4fe0'},{n:'noir',c:'#111214'},{n:'jaune',c:'#f2cf00'},{n:'rouge',c:'#e3161b'},{n:'rose',c:'#ff6eb4'},{n:'marron',c:'#7a4419'},{n:'gris',c:'#8c9099'},{n:'violet',c:'#7b2fd6'},{n:'vert',c:'#1d9a3c'},{n:'orange',c:'#ff7f0a'},{n:'blanc',c:'#ffffff'}];
 const $=id=>document.getElementById(id);
 const stage=$('stage'),stopB=$('stop'),introHTML=stage.innerHTML;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let rnd=Math.random,mode='local',room=null;
 let dur=30,phase='idle',tEnd=0,score=0,errs=0,cur=null,raf=0,mic=null,micReady=false,consumed=0;
+let ok=0,bonus=0,skips=0,streak=0,bestStreak=0,nPick=0,times=[],errBy={},shownAt=0,t0=0,lastSec=null,watchId=null;
+// phase: idle | waiting (micro) | test | ready (en ligne, prêt) | countdown | running
 // phase: idle | waiting (micro en cours d'ouverture) | countdown | running
+
+// ---------- réglages ----------
+// teintes choisies pour rester distinctes aussi avec un daltonisme rouge-vert (simulation protan/deutan)
+const ALLC={bleu:'#0a3fd6',noir:'#121212',jaune:'#fff200',rouge:'#e01e1e',rose:'#ffa3e0',marron:'#5e3415',gris:'#7d828a',violet:'#b45be6',vert:'#14a86a',orange:'#ff7f0a',blanc:'#ffffff'};
+const LIGHT=['blanc','jaune','rose']; // couleurs claires : contour sombre pour les voir sur l'écran blanc
+const SETS={facile:['bleu','noir','jaune','rouge'],tout:Object.keys(ALLC),dfacile:['bleu','noir','blanc','jaune'],dtout:['noir','blanc','jaune','rouge','gris','violet']};
+const LV={facile:'Facile',normal:'Normal',difficile:'Difficile'};
+let cfg={dur:30,lvl:'normal',dalto:false,sd:false,snd:true};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('stroop-cfg')||'{}'))}catch(e){}
+if(![30,60,90].includes(+cfg.dur))cfg.dur=30;if(!LV[cfg.lvl])cfg.lvl='normal';
+let PAL=[];
+const palOf=(lvl,dalto)=>SETS[(dalto?'d':'')+(lvl==='facile'?'facile':'tout')].map(n=>({n,c:ALLC[n]}));
+const rkey=()=>(cfg.sd?'ms':cfg.dur)+'-'+cfg.lvl+(cfg.dalto?'-d':'');
+const rlabel=()=>(cfg.sd?'mort subite':cfg.dur+' s')+' · '+LV[cfg.lvl].toLowerCase()+(cfg.dalto?' · daltonien':'');
 
 // joueurs et scores, gardés dans ce navigateur
 const PK='stroop-players',CK='stroop-current';
-function load(){try{const a=JSON.parse(localStorage.getItem(PK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&typeof x.name==='string').map(x=>({id:x.id,name:x.name,best:x.best||{},games:+x.games||0})):[]}catch(e){return[]}}
+function load(){try{const a=JSON.parse(localStorage.getItem(PK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&typeof x.name==='string').map(x=>({id:x.id,name:x.name,best:x.best||{},hist:x.hist||{},games:+x.games||0})):[]}catch(e){return[]}}
 let players=load(),curId=null;try{curId=localStorage.getItem(CK)}catch(e){}
 if(!players.some(x=>x.id===curId))curId=players[0]?players[0].id:null;
 function save(){try{localStorage.setItem(PK,JSON.stringify(players));localStorage.setItem(CK,curId||'')}catch(e){}}
 const me=()=>players.find(x=>x.id===curId)||null;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const bestOf=(x,d)=>+(x.best&&x.best[d])||0;
+const bestOf=x=>+(x.best&&x.best[rkey()])||0;
 let armed=null,armT=0;
 function hint(t,bad){$('hint').textContent=t;$('hint').classList.toggle('err',!!bad)}
 function showBest(){
   if(mode==='online'){$('who').textContent=room?room.name:'En ligne';$('best').textContent=room?'Partie '+room.code:'pas encore dans une partie';return}
   const m=me();$('who').textContent=m?m.name:'Invité';
-  const b=m?bestOf(m,dur):0;
-  $('best').textContent=!m?'score non enregistré':b?`Record (${dur} s) : ${b}`:`Pas encore de record en ${dur} s`;
+  const b=m?bestOf(m):0;
+  $('best').textContent=!m?'score non enregistré':b?`Record : ${b}`:'Pas encore de record ici';
 }
 function render(){
   showBest();
+  $('rkl').textContent='Classement pour : '+rlabel();
   const L=$('list');
   if(!players.length){L.innerHTML='<li class="empty">Aucun joueur pour l\'instant. Ajoute un pseudo pour garder les scores de chacun.</li>';return}
-  const sorted=[...players].sort((a,b)=>bestOf(b,dur)-bestOf(a,dur)||a.name.localeCompare(b.name,'fr'));
+  const sorted=[...players].sort((a,b)=>bestOf(b)-bestOf(a)||a.name.localeCompare(b.name,'fr'));
   L.innerHTML=sorted.map((x,i)=>{
-    const sc=[30,60,90].map(d=>`${d} s : <b>${bestOf(x,d)}</b>`).join(' · ');
     const a=k=>armed===k+x.id;
     return `<li class="pr${x.id===curId?' me':''}"><span class="rk">${i+1}</span>
-      <button class="sel" data-act="sel" data-id="${esc(x.id)}" aria-pressed="${x.id===curId}"><span class="nm">${esc(x.name)}${x.id===curId?' · à toi de jouer':''}</span><span class="sc">${sc} · ${x.games} partie${x.games>1?'s':''}</span></button>
+      <button class="sel" data-act="sel" data-id="${esc(x.id)}" aria-pressed="${x.id===curId}"><span class="nm">${esc(x.name)}${x.id===curId?' · à toi de jouer':''}</span><span class="sc">Record : <b>${bestOf(x)}</b> · ${x.games} partie${x.games>1?'s':''} en tout</span></button>
       <span class="acts"><button class="mini${a('zero')?' arm':''}" data-act="zero" data-id="${esc(x.id)}">${a('zero')?'Confirmer ?':'Scores à zéro'}</button><button class="mini${a('del')?' arm':''}" data-act="del" data-id="${esc(x.id)}">${a('del')?'Confirmer ?':'Retirer'}</button></span></li>`}).join('');
 }
 // un clic arme le bouton, un second clic dans les 3 s confirme
@@ -203,7 +251,7 @@ $('addF').addEventListener('submit',e=>{
   e.preventDefault();const n=$('nick').value.trim().replace(/\s+/g,' ');
   if(!n)return hint('Écris un pseudo.',true);
   if(players.some(x=>x.name.toLowerCase()===n.toLowerCase()))return hint(`« ${n} » existe déjà.`,true);
-  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,best:{},games:0};
+  const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,best:{},hist:{},games:0};
   players.push(x);if(phase==='idle')curId=x.id;save();$('nick').value='';hint(phase==='idle'?`${n} est ajouté, c'est son tour.`:`${n} est ajouté.`);render();
 });
 $('list').addEventListener('click',e=>{
@@ -212,7 +260,7 @@ $('list').addEventListener('click',e=>{
   if(act==='sel'){curId=x.id;armed=null;save();hint(`C'est au tour de ${x.name}.`);render();return}
   if(!arm(act+x.id)){hint(act==='del'?`Touche encore « Confirmer ? » pour retirer ${x.name}.`:`Touche encore « Confirmer ? » pour effacer les scores de ${x.name}.`);render();return}
   if(act==='del'){players=players.filter(p=>p!==x);if(curId===x.id)curId=players[0]?players[0].id:null;hint(`${x.name} est retiré.`)}
-  else{x.best={};x.games=0;hint(`Les scores de ${x.name} sont remis à zéro.`)}
+  else{x.best={};x.hist={};x.games=0;hint(`Les scores de ${x.name} sont remis à zéro.`)}
   save();render();
 });
 $('resetAll').addEventListener('click',()=>{
@@ -220,14 +268,40 @@ $('resetAll').addEventListener('click',()=>{
   if(!players.length)return hint('Aucun joueur.',true);
   if(!arm('all')){$('resetAll').textContent='Sûr ? Touche encore pour tout effacer';return}
   $('resetAll').textContent='Remettre tous les scores à zéro';
-  for(const x of players){x.best={};x.games=0}save();hint('Tous les scores sont remis à zéro.');render();
+  for(const x of players){x.best={};x.hist={};x.games=0}save();hint('Tous les scores sont remis à zéro.');render();
 });
-render();
 
-$('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||phase!=='idle')return;
-  if(mode==='online'&&room){if(!room.host)return ohint("C'est l'hôte qui choisit la durée.",true);if(hostSt.phase!=='lobby')return;hostSt.dur=+b.dataset.d;publishState(true)}
-  dur=+b.dataset.d;
-  for(const c of $('durs').children)c.setAttribute('aria-pressed',c===b);$('time').textContent=dur;render()});
+function applyCfg(fromHost){
+  dur=cfg.dur;PAL=palOf(cfg.lvl,cfg.dalto);
+  const pr=(id,f)=>{for(const c of $(id).children)c.setAttribute('aria-pressed',f(c))};
+  pr('durs',c=>+c.dataset.d===cfg.dur);pr('lvls',c=>c.dataset.v===cfg.lvl);pr('sds',c=>(c.dataset.v==='1')===cfg.sd);
+  $('dalto').setAttribute('aria-pressed',cfg.dalto);$('snd').setAttribute('aria-pressed',cfg.snd);
+  $('durs').classList.toggle('off',cfg.sd);
+  $('timeLbl').textContent=cfg.sd?'Temps écoulé':'Temps';
+  if(phase==='idle')$('time').textContent=cfg.sd?0:dur;
+  $('cfgHint').innerHTML=`Couleurs : ${PAL.map(x=>`<span class="sw" style="background:${x.c}"></span>${x.n}`).join(' ')}<br>`+(cfg.sd?'Mort subite : la partie s\'arrête à la première erreur.':'Chaque erreur coûte 2 secondes.')+' Une série de 5 bonnes réponses d\'affilée donne 1 point bonus.';
+  if(!fromHost)try{localStorage.setItem('stroop-cfg',JSON.stringify(cfg))}catch(e){}
+  render();
+}
+function setCfg(k,v){
+  if(phase!=='idle')return;
+  if(mode==='online'&&room){if(!room.host)return ohint("C'est l'hôte qui choisit les réglages.",true);if(hostSt.phase==='play')return}
+  cfg[k]=v;applyCfg();
+  if(mode==='online'&&room&&room.host){Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});publishState(true)}
+}
+$('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&!cfg.sd)setCfg('dur',+b.dataset.d)});
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('lvl',b.dataset.v)});
+$('sds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('sd',b.dataset.v==='1')});
+$('dalto').addEventListener('click',()=>setCfg('dalto',!cfg.dalto));
+$('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;applyCfg(mode==='online'&&room&&!room.host);if(cfg.snd){unlockAudio();SND.ok()}});
+$('mtest').addEventListener('click',()=>micTest());
+
+// sons courts (des bips, que la reconnaissance vocale ne prend pas pour des mots)
+let actx=null;
+function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(f,d=.08,type='sine',v=.07,delay=0){if(!cfg.snd||!actx)return;try{const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SND={ok:()=>beep(880,.07),bonus:()=>{beep(880,.06);beep(1320,.09,'sine',.07,.07)},bad:()=>beep(150,.16,'square',.05),skip:()=>beep(520,.06,'triangle'),count:()=>beep(600,.09),go:()=>beep(1000,.14),tick:()=>beep(1300,.03,'sine',.04),end:()=>{beep(660,.12);beep(990,.2,'sine',.07,.13)}};
+applyCfg();
 
 function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList.toggle('on',!!on)}
 function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':''}
@@ -259,34 +333,61 @@ function handle(text,final){
   if(final)consumed=0;
 }
 
+// contraste entre deux couleurs (pour le fond du niveau difficile)
+const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function wordHTML(w,ink,hard){
+  const txt=w[0].toUpperCase()+w.slice(1),cls='word'+(LIGHT.includes(ink)?' lt':''),st=`color:${ALLC[ink]}`;
+  if(!hard)return `<div class="${cls}" style="${st}">${txt}</div>`;
+  // difficile : un fond d'une autre couleur, une taille et une place au hasard, et le mot qui bouge
+  const bgs=Object.entries(ALLC).filter(([n,c])=>n!==ink&&n!==w&&contrast(ALLC[ink],c)>=2);
+  const bg=bgs.length?bgs[Math.random()*bgs.length|0][1]:'#fff',R=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
+  return `<div class="hard" style="--x:${R(-9,9)}%;--y:${R(-28,28)}%;--s:${R(.65,1)};--dx:${R(-14,14)}px;--dy:${R(-14,14)}px"><div class="${cls}" style="${st};background:${bg}">${txt}</div></div>`;
+}
+// le n-ième mot d'une suite (pour regarder un autre joueur en ligne) : même tirage que pick()
+function seqAt(seed,n,pal){const r=rng(seed);let c=null;for(let i=0;i<=n;i++){let w,k;do{w=pal[r()*pal.length|0];k=pal[r()*pal.length|0]}while(w===k||(c&&(w.n===c.w||k.n===c.ink)));c={w:w.n,ink:k.n}}return c}
+
 function pick(){
   let w,k;
-  do{w=C[rnd()*C.length|0];k=C[rnd()*C.length|0]}while(w===k||(cur&&(w.n===cur.w||k.n===cur.ink)));
-  cur={w:w.n,ink:k.n};
-  stage.innerHTML=`<div class="word" style="color:${k.c}">${w.n[0].toUpperCase()+w.n.slice(1)}</div><div class="mark" id="mark"></div>`;
+  do{w=PAL[rnd()*PAL.length|0];k=PAL[rnd()*PAL.length|0]}while(w===k||(cur&&(w.n===cur.w||k.n===cur.ink)));
+  cur={w:w.n,ink:k.n};nPick++;shownAt=performance.now();
+  stage.innerHTML=wordHTML(w.n,k.n,cfg.lvl==='difficile')+'<div class="mark" id="mark"></div>';
 }
-function flash(ok){const m=$('mark');if(!m)return;const sk=ok==='skip';m.textContent=sk?'↷':ok?'✓':'✗';m.style.color=ok?'#9aa0aa':'#e3161b';m.classList.add('on');
-  if(!ok){const w=stage.querySelector('.word');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
-  setTimeout(()=>m.classList.remove('on'),ok?180:350)}
+function flash(kind){const m=$('mark');if(!m)return;
+  m.textContent={skip:'↷',ok:'✓',bonus:'✓ +1',bad:cfg.sd?'✗':'✗ −2 s'}[kind];m.style.color=kind==='bad'?'#e3161b':kind==='bonus'?'#18a058':'#9aa0aa';m.classList.toggle('sm',kind==='bad'&&!cfg.sd||kind==='bonus');m.classList.add('on');
+  if(kind==='bad'){const w=stage.querySelector('.word');if(w){w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}}
+  setTimeout(()=>m.classList.remove('on'),kind==='bad'||kind==='bonus'?500:180)}
 
+const sendSc=()=>{if(mode==='online'&&room)send({t:'sc',score,errs,n:nPick})};
 function answer(n){
+  if(phase==='test')return testHit(n);
   if(phase!=='running'||!cur)return;
-  if(n==='passe'){pick();flash('skip');return}
-  if(n===cur.ink){score++;$('score').textContent=score;pick();flash(true)}
-  else{errs++;$('err').textContent=errs;flash(false)}
-  if(mode==='online'&&room)send({t:'sc',score,errs});
+  if(n==='passe'){skips++;streak=0;pick();flash('skip');SND.skip()}
+  else if(n===cur.ink){
+    ok++;score++;streak++;times.push(performance.now()-shownAt);bestStreak=Math.max(bestStreak,streak);
+    const b=streak%5===0;if(b){score++;bonus++}
+    $('score').textContent=score;pick();flash(b?'bonus':'ok');b?SND.bonus():SND.ok();
+  }else{
+    errs++;streak=0;errBy[cur.ink]=(errBy[cur.ink]||0)+1;$('err').textContent=errs;flash('bad');SND.bad();
+    if(cfg.sd){sendSc();return end('done')}
+    tEnd-=2000;
+  }
+  sendSc();
 }
 
 function tick(){
-  const left=Math.max(0,tEnd-performance.now());
-  $('time').textContent=Math.ceil(left/1000);
-  $('bar').style.width=(left/(dur*1000)*100)+'%';
+  const now=performance.now();
+  if(cfg.sd){const el=(now-t0)/1000;$('time').textContent=Math.floor(el);if(el>=300)end('done');return}
+  const left=Math.max(0,tEnd-now),s=Math.ceil(left/1000);
+  if(s!==lastSec){lastSec=s;if(s<=3&&s>0)SND.tick()}
+  $('time').textContent=s;$('bar').style.width=Math.min(100,left/(dur*1000)*100)+'%';
   if(left<=0)return end('done');
 }
 
 function countdown(n){
   if(phase!=='countdown')return;
-  if(n===0){phase='running';tEnd=performance.now()+dur*1000;pick();clearInterval(raf);raf=setInterval(tick,100);tick();return}
+  if(n===0){SND.go();phase='running';t0=performance.now();tEnd=t0+dur*1000;lastSec=null;pick();clearInterval(raf);raf=setInterval(tick,100);tick();return}
+  SND.count();
   stage.innerHTML=`<div class="word" style="color:#14161a">${n}</div><p class="msg">Prépare-toi à parler…</p>`;
   setTimeout(()=>countdown(n-1),800);
 }
@@ -308,37 +409,60 @@ function showError(code){
   stage.innerHTML=`<p class="res">Pas de micro</p><p class="msg err">${why[code]||"Le micro n'a pas pu démarrer. Réessaie."}</p><p style="margin:18px 0 0"><button class="cta" id="go">Réessayer</button></p>`;
 }
 
-function resetRound(){score=0;errs=0;cur=null;consumed=0;$('score').textContent=0;$('err').textContent=0;$('bar').style.width='100%';$('time').textContent=dur}
+function resetRound(){score=0;errs=0;ok=0;bonus=0;skips=0;streak=0;bestStreak=0;nPick=0;times=[];errBy={};cur=null;consumed=0;
+  $('score').textContent=0;$('err').textContent=0;$('bar').style.width='100%';$('time').textContent=cfg.sd?0:dur}
 // ouvre le micro (directement depuis un clic), puis okFn quand il écoute
 function openMic(okFn){
+  unlockAudio();
   if(!mic){showError(micReady?'unavailable':'loading');return}
   if(mic.blocked){showError(mic.blocked);return}
   heard('');phase='waiting';stopB.style.display='block';
   stage.innerHTML=`<div class="word" style="color:#14161a;font-size:72px">🎙</div><p class="msg">Ouverture du micro… Autorise-le si on te le demande.</p>`;
   mic.start().then(()=>{if(phase==='waiting')okFn()})
-    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';const c=e&&e.code;if(c==='stopped'){if(mode==='online')onlineStage();return}showError(c)});
+    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';const c=e&&e.code;if(c==='stopped'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}showError(c)});
 }
 function start(){rnd=Math.random;resetRound();openMic(()=>{phase='countdown';countdown(3)})}
-function beginRound(seed,d){if(room)room.lastEnd=null;dur=d;rnd=rng(seed);resetRound();heard('');phase='countdown';stopB.style.display='block';countdown(3)}
+function beginRound(seed){if(room){room.lastEnd=null;room.lastStats=''}rnd=rng(seed);resetRound();heard('');phase='countdown';stopB.style.display='block';countdown(3)}
+
+// test du micro : chaque couleur s'allume quand le micro la comprend
+let testSeen={};
+function micTest(){
+  if(phase!=='idle')return;
+  if(mode==='online'&&room&&room.st&&room.st.phase==='play')return;
+  openMic(()=>{phase='test';testSeen={};stopB.textContent='Terminer';drawTest()});
+}
+function drawTest(){
+  const done=PAL.filter(x=>testSeen[x.n]).length;
+  stage.innerHTML=`<p class="res" style="margin-bottom:4px">Test du micro</p><p class="msg" style="margin:0 auto 10px">Dis chaque couleur une fois, lentement.</p><div class="tgrid">${PAL.map(x=>`<span class="tc${testSeen[x.n]?' ok':''}"><i class="sw" style="background:${x.c}"></i>${x.n}${testSeen[x.n]?' ✓':''}</span>`).join('')}</div><p class="msg">${done===PAL.length?'<b>Parfait, le micro comprend tout !</b> Touche Terminer.':`${done} sur ${PAL.length}. Si une couleur ne passe pas, regarde à gauche ce que le micro a compris.`}</p>`;
+}
+function testHit(n){if(n!=='passe'){testSeen[n]=true;drawTest()}}
+
+function statsHTML(){
+  const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length/1000).toFixed(2).replace('.',','):'–';
+  const worst=Object.entries(errBy).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`<span class="sw" style="background:${ALLC[c]}"></span>${c} (${n})`).join(', ');
+  return `<p class="stats">${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''}${bonus?` · +${bonus} bonus`:''} · ${errs} erreur${errs>1?'s':''}${skips?` · ${skips} passé${skips>1?'s':''}`:''}<br>Temps moyen : <b>${avg} s</b> par mot · meilleure série : <b>${bestStreak}</b>${worst?`<br>Encre la plus piégeuse : ${worst}`:''}</p>`;
+}
+function histHTML(a){const mx=Math.max(...a,1);return `<div class="hist" role="img" aria-label="Tes dernières parties : ${a.join(', ')}">${a.map((v,i)=>`<i style="height:${Math.max(6,v/mx*100)}%"${i===a.length-1?' class="last"':''}></i>`).join('')}</div><p class="lbl" style="margin:2px 0 10px">Tes ${a.length} dernières parties</p>`}
 
 function end(how){
-  const was=phase;phase='idle';clearInterval(raf);stopB.style.display='none';
+  const was=phase;phase='idle';clearInterval(raf);stopB.style.display='none';stopB.textContent='Arrêter';
   if(mic)mic.stop();
+  if(was==='test'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}
+  if(how==='done'&&was==='running')SND.end();
+  if(how==='done'){if(!cfg.sd){$('bar').style.width='0%';$('time').textContent=0}}
   if(mode==='online'){
     rnd=Math.random;
-    if(room&&(was==='running'||was==='countdown')){if(how==='done'){$('bar').style.width='0%';$('time').textContent=0}send({t:'fin',score,errs,ab:how!=='done'})}
+    if(room&&(was==='running'||was==='countdown')){send({t:'fin',score,errs,ab:how!=='done'});room.lastStats=statsHTML()}
     else if(room&&was==='ready')send({t:'ready',on:false});
     if(room)room.lastEnd=how;onlineStage();return;
   }
   if(how==='lost'&&was!=='running'){showError('lost');return}
-  let rec='';
-  if(how==='done'){$('bar').style.width='0%';$('time').textContent=0}
-  const m=me();
-  if(how==='done'&&m){const b=bestOf(m,dur);m.games++;if(score>b){m.best[dur]=score;rec=`<p class="msg"><b>Nouveau record pour ${esc(m.name)} !</b></p>`}save();render()}
-  if(how==='done'&&!m)rec='<p class="msg">Ajoute un joueur en dessous pour garder tes scores.</p>';
-  else if(how==='done'&&players.length>1)rec+='<p class="msg" style="margin-bottom:12px">Touche le joueur suivant dans la liste, puis Encore.</p>';
+  let rec='',hist='';const m=me(),k=rkey();
+  if(how==='done'&&m){const b=bestOf(m);m.games++;m.hist[k]=[...(m.hist[k]||[]),score].slice(-10);if(score>b){m.best[k]=score;rec=`<p class="msg" style="margin:0 auto 8px"><b>Nouveau record pour ${esc(m.name)} !</b></p>`}save();render();if(m.hist[k].length>1)hist=histHTML(m.hist[k])}
+  if(how==='done'&&!m)rec='<p class="msg" style="margin:0 auto 8px">Ajoute un joueur en dessous pour garder tes scores.</p>';
+  else if(how==='done'&&players.length>1)rec+='<p class="msg" style="margin:0 auto 10px">Touche le joueur suivant dans la liste, puis Encore.</p>';
   const head=how==='done'?'':`<p class="msg${how==='lost'?' err':''}" style="margin:0 auto 10px">${how==='lost'?why.lost:'Partie arrêtée.'}</p>`;
-  stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res">${m?esc(m.name)+'<br>':''}<b>${score}</b>bonne${score>1?'s':''} réponse${score>1?'s':''}${how==='done'?` en ${dur} s`:''}<br><span style="color:#e3161b">${errs} erreur${errs>1?'s':''}</span></p>`)+rec+`<button class="cta" id="go">Encore</button>`;
+  stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res">${m?esc(m.name)+'<br>':''}<b>${score}</b>point${score>1?'s':''}${how==='done'?(cfg.sd?' en mort subite':` en ${dur} s`):''}</p>`+statsHTML())+rec+hist+`<button class="cta" id="go">Encore</button>`;
 }
 
 stage.addEventListener('click',e=>{
@@ -382,14 +506,15 @@ function send(m){
   if(room.client&&room.client.connected)room.client.publish(room.base+'/up',JSON.stringify(m),{qos:1});
 }
 
-function connect(code,asHost){
-  const inp=$('oname'),name=cleanName(inp&&inp.value);
+function connect(code,asHost,nm){
+  const inp=$('oname'),name=cleanName(nm||(inp&&inp.value));
   if(!name){ohint('Écris ton pseudo.',true);inp&&inp.focus();return}
-  ls.set('stroop-online-name',name);
+  ls.set('stroop-online-name',name);if(!asHost)ls.set('stroop-guest-'+code,'1');
   room={code,host:asHost,name,st:null,myRound:0,ended:null,gone:false,base:'stroop-fr-v1/'+code};
   if(asHost){
     let saved=null;try{saved=JSON.parse(ls.get('stroop-host-'+code)||'null')}catch(e){}
-    hostSt=saved&&saved.host===myId?saved:{v:1,host:myId,phase:'lobby',dur,seed:0,round:0,players:[],kicked:[]};
+    hostSt=saved&&saved.host===myId?saved:{v:1,host:myId,phase:'lobby',seed:0,round:0,players:[],kicked:[]};
+    Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});
     if(hostSt.phase==='play')hostSt.phase='results';
     let me1=hostSt.players.find(p=>p.id===myId);
     if(!me1)hostSt.players.unshift(me1={id:myId,name,st:'wait',score:0,errs:0});
@@ -401,7 +526,7 @@ function connect(code,asHost){
   loadLib().then(()=>{
     if(!room||room.code!==code)return;
     const b=room.base;
-    const c=window.mqtt.connect(BROKER,{clientId:'stroop_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2000,connectTimeout:10000,keepalive:30,
+    const c=window.mqtt.connect(BROKER,{clientId:'stroop_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2000,connectTimeout:10000,keepalive:60,
       will:asHost?{topic:b+'/host',payload:'gone',qos:0,retain:false}:{topic:b+'/up',payload:JSON.stringify({t:'bye',id:myId}),qos:0,retain:false}});
     room.client=c;
     c.on('connect',()=>{
@@ -425,6 +550,7 @@ function quit(){
   if(!room)return;
   const r=room;
   if(phase!=='idle'){const keep=room;end('aborted');room=keep}
+  ls.del('stroop-guest-'+r.code);
   if(r.host){ls.del('stroop-host-'+r.code);if(r.client&&r.client.connected)r.client.publish(r.base+'/state',JSON.stringify({v:1,closed:true}),{qos:1,retain:true})}
   else send({t:'bye',quit:true});
   setTimeout(()=>{try{r.client&&r.client.end(true)}catch(e){}},400);
@@ -456,7 +582,7 @@ function onUp(m){
     p.away=false;
   }else if(!p)return;
   else if(m.t==='ready'){if(S.phase==='lobby')p.st=m.on?'ready':'wait'}
-  else if(m.t==='sc'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs)}}
+  else if(m.t==='sc'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs);p.n=int(m.n)}}
   else if(m.t==='fin'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs);p.st='fin';p.ab=!!m.ab}}
   else if(m.t==='bye'){if(m.quit&&p.id!==myId)S.players=S.players.filter(x=>x!==p);else p.away=true}
   checkEnd();
@@ -464,8 +590,9 @@ function onUp(m){
 }
 function hostLaunch(){
   const S=hostSt;S.round++;S.seed=Math.random()*2**31|0;S.phase='play';
-  for(const p of S.players){p.st=(p.id===myId||p.st==='ready')&&!p.away?'play':'wait';p.score=0;p.errs=0;p.ab=false}
-  clearTimeout(roundT);roundT=setTimeout(()=>{for(const p of S.players)if(p.st==='play')p.st='fin';checkEnd();publishState(true)},(S.dur+12)*1000);
+  Object.assign(S,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});
+  for(const p of S.players){p.st=(p.id===myId||p.st==='ready')&&!p.away?'play':'wait';p.score=0;p.errs=0;p.n=0;p.ab=false}
+  clearTimeout(roundT);roundT=setTimeout(()=>{for(const p of S.players)if(p.st==='play')p.st='fin';checkEnd();publishState(true)},((S.sd?300:S.dur)+12)*1000);
   publishState(true);
 }
 function checkEnd(){const S=hostSt;if(S.phase==='play'&&!S.players.some(p=>p.st==='play'&&!p.away)){S.phase='results';clearTimeout(roundT)}}
@@ -482,8 +609,10 @@ function onState(S){
   room.st=S;
   const meP=S.players.find(p=>p.id===myId);
   if(!room.host&&!meP&&Date.now()-lastHello>3000){lastHello=Date.now();send({t:'hello',name:room.name})}
-  if(phase==='idle'&&+S.dur!==dur&&[30,60,90].includes(+S.dur)){dur=+S.dur;for(const c of $('durs').children)c.setAttribute('aria-pressed',+c.dataset.d===dur);$('time').textContent=dur}
-  if(S.phase==='play'&&S.round>room.myRound){room.myRound=S.round;if(phase==='ready'&&meP&&meP.st==='play')beginRound(S.seed,+S.dur)}
+  if(!room.host&&(phase==='idle'||phase==='ready')&&[30,60,90].includes(+S.dur)&&LV[S.lvl]){
+    const c={dur:+S.dur,lvl:S.lvl,dalto:!!S.dalto,sd:!!S.sd};
+    if(c.dur!==cfg.dur||c.lvl!==cfg.lvl||c.dalto!==cfg.dalto||c.sd!==cfg.sd){Object.assign(cfg,c);applyCfg(true)}}
+  if(S.phase==='play'&&S.round>room.myRound){room.myRound=S.round;if(phase==='ready'&&meP&&meP.st==='play')beginRound(S.seed)}
   if(phase==='ready'&&meP&&meP.st==='wait'&&S.phase==='lobby'&&!room.host)send({t:'ready',on:true});
   renderOnline();
   if(phase==='idle'||phase==='ready')onlineStage();
@@ -495,6 +624,7 @@ function onlineAct(a){
   else if(a==='launch')openMic(()=>{phase='ready';stopB.style.display='none';hostLaunch()});
   else if(a==='again')hostAgain();
   else if(a==='leave')quit();
+  else if(a==='watchnext'){const pl=room&&room.st?room.st.players.filter(p=>p.st==='play'||p.st==='fin'):[];const i=pl.findIndex(p=>p.id===watchId);watchId=pl.length?pl[(i+1)%pl.length].id:null;onlineStage()}
 }
 
 const stLabel=(p,S)=>p.away?['away','déconnecté']:p.st==='ready'?['ready','prêt']:p.st==='play'?['play',`joue · ${p.score}`]:p.st==='fin'?['',`${p.score} pt${p.score>1?'s':''}${p.ab?' · abandon':''}`]:['',S.phase==='lobby'?'pas prêt':'regarde'];
@@ -514,11 +644,17 @@ function onlineStage(){
   const lostMsg=room.lastEnd==='lost'?`<p class="msg err">${why.lost}</p>`:'';
   if(S.phase==='results'){
     const r=ranked(S);
-    stage.innerHTML=`<p class="res" style="margin-bottom:10px">Résultats</p><ol class="rank">${r.map((p,i)=>`<li class="${p.id===myId?'me':''}"><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${p.score}</span></li>`).join('')||'<li>Personne n\'a joué.</li>'}</ol>`
+    stage.innerHTML=`<p class="res" style="margin-bottom:10px">Résultats</p><ol class="rank">${r.map((p,i)=>`<li class="${p.id===myId?'me':''}"><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${p.score}</span></li>`).join('')||'<li>Personne n\'a joué.</li>'}</ol>${meP&&meP.st==='fin'&&room.lastStats?room.lastStats:''}`
       +(room.host?btn('again','Nouvelle manche','sm'):`<p class="msg">L'hôte peut lancer une nouvelle manche.</p>`);return}
   if(S.phase==='play'){
-    stage.innerHTML=meP&&meP.st==='fin'?`<p class="res"><b>${meP.score}</b>bonne${meP.score>1?'s':''} réponse${meP.score>1?'s':''}</p>${lostMsg}<p class="msg">Bravo ! On attend que les autres finissent…</p>`
-      :`<p class="res">Manche en cours</p><p class="msg">Tu joueras la prochaine manche. Les scores défilent en dessous.</p>`;return}
+    if(meP&&meP.st==='fin'){stage.innerHTML=`<p class="res"><b>${meP.score}</b>point${meP.score>1?'s':''}</p>${room.lastStats||''}${lostMsg}<p class="msg">On attend que les autres finissent…</p>`;return}
+    // pas dans la manche : on regarde l'écran d'un joueur
+    const pl=S.players.filter(p=>p.st==='play'||p.st==='fin');
+    if(!pl.some(p=>p.id===watchId))watchId=pl[0]?pl[0].id:null;
+    const w=pl.find(p=>p.id===watchId),pal=palOf(S.lvl,!!S.dalto);
+    const c=w&&w.st==='play'&&w.n>0?seqAt(S.seed,w.n-1,pal):null;
+    stage.innerHTML=w?`<p class="lbl" style="margin:0">Tu regardes</p><p class="res" style="margin:0 0 10px">${esc(w.name)} · ${w.score} pt${w.score>1?'s':''}</p>${w.st==='fin'?'<p class="msg">A terminé sa manche.</p>':c?wordHTML(c.w,c.ink,false):'<p class="msg">Ça commence…</p>'}${pl.length>1?'<p style="margin:12px 0 0"><button class="mini" data-a="watchnext">Regarder quelqu\'un d\'autre</button></p>':''}<p class="msg">Tu joueras la prochaine manche.</p>`
+      :`<p class="res">Manche en cours</p><p class="msg">Tu joueras la prochaine manche.</p>`;return}
   const nReady=S.players.filter(p=>p.st==='ready'&&p.id!==myId).length,nOthers=S.players.length-1;
   if(room.host)stage.innerHTML=`${lostMsg}<p class="res">${nOthers?`${nReady} sur ${nOthers} prêt${nReady>1?'s':''}`:'Invite tes amis'}</p><p class="msg">${nOthers?'Lance quand tout le monde est prêt. Ceux qui ne le sont pas regarderont.':'Envoie le lien en dessous. Tu peux aussi lancer seul.'}</p>`+btn('launch','Lancer la partie');
   else if(phase==='ready')stage.innerHTML=`<div class="word" style="color:#18a058;font-size:64px">Prêt</div><p class="msg">Ton micro est ouvert. L'hôte va lancer la partie, regarde l'écran.</p><p style="margin:12px 0 0"><button class="mini" data-a="unready">Je ne suis plus prêt</button></p>`;
@@ -546,7 +682,7 @@ function renderOnline(){
   if(S){
     const list=S.phase==='lobby'?S.players:[...ranked(S),...S.players.filter(p=>p.st!=='fin'&&p.st!=='play')];
     h+=`<ol class="list">${list.map(p=>{const [c,t]=stLabel(p,S);return `<li class="pr${p.id===myId?' me':''}"><span class="rk">${p.id===S.host?'★':''}</span><span><span class="nm">${esc(p.name)}${p.id===myId?' (toi)':''}</span><span class="sc">${p.id===S.host?'hôte':'invité'}</span></span><span class="acts"><span class="st ${c}">${esc(t)}</span>${room.host&&p.id!==myId&&S.phase!=='play'?`<button class="mini" data-o="kick" data-id="${esc(p.id)}">Retirer</button>`:''}</span></li>`}).join('')}</ol>`;
-    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.dur} s par manche</p>`;
+    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.sd?'mort subite':S.dur+' s par manche'} · ${(LV[S.lvl]||'Normal').toLowerCase()}${S.dalto?' · couleurs pour daltoniens':''}</p>`;
   }
   h+=`<button class="lnk" data-o="quit">${room.host?'Fermer la partie':'Quitter la partie'}</button>`;
   B.innerHTML=h;
@@ -565,7 +701,16 @@ $('onlBody').addEventListener('click',e=>{
 });
 $('onlBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='oname'){const b=$('onlBody').querySelector('.btn');b&&b.click()}});
 window.addEventListener('pagehide',()=>{if(room&&!room.host)send({t:'bye'})});
-if(inviteCode)setMode('online');
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!room||!room.client)return;
+  if(!room.client.connected){try{room.client.reconnect()}catch(e){}}else if(room.host)publishState(true);
+});
+if(inviteCode){
+  setMode('online');
+  const nm=ls.get('stroop-online-name');let saved=null;try{saved=JSON.parse(ls.get('stroop-host-'+inviteCode)||'null')}catch(e){}
+  if(nm&&saved&&saved.host===myId)connect(inviteCode,true,nm);
+  else if(nm&&ls.get('stroop-guest-'+inviteCode))connect(inviteCode,false,nm);
+}
 
 stopB.addEventListener('click',()=>end('aborted'));
 // le micro coupe en pleine partie : on arrête proprement
