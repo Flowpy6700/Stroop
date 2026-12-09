@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Test de Stroop</title>
-<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue à la voix : un mot de couleur s'affiche dans une autre couleur d'encre, et il faut dire au micro la couleur de l'encre. Chrono ou mort subite, trois niveaux, couleurs adaptées aux daltoniens, test du micro et records par joueur. On peut jouer sur un seul téléphone ou en ligne, en invitant ses amis avec un lien. Présenté comme une console portable à deux écrans tenue comme un livre.">
+<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue à la voix : dire la couleur de l'encre, pas le mot. Variantes chiffres, flèches et formes, niveaux, mode inversé, daltonisme, défi du jour avec classement commun, soirée chacun son tour, parties en ligne, tournoi et duel.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b1d22">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -28,6 +32,7 @@ button:focus-visible{outline:3px solid #1f4fe0;outline-offset:2px}
 .wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 40px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:800}
 .lead{margin:0 0 16px;color:var(--muted);max-width:62ch}
+.inst{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:-6px 0 14px}.inst .btn2{margin:0}.inst .lbl2{margin:0}
 .ds{background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:28px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:0;box-shadow:0 18px 40px -18px #0006,inset 0 2px 0 #fff5}
 .hinge{background:linear-gradient(90deg,#0002,#fff3,#0002);border-radius:6px;margin:30px 3px}
 .scr{background:var(--sbg);color:var(--sink);border-radius:8px;border:6px solid #2a2d33;aspect-ratio:3/4;position:relative;overflow:hidden;display:flex;flex-direction:column}
@@ -35,7 +40,8 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 </style>
 <div class="wrap">
 <h1>Test de Stroop</h1>
-<p class="lead">Dis à voix haute la <b>couleur de l'encre</b>, pas le mot écrit. Tout se joue au micro : il valide dès que tu dis la bonne couleur. <a href="#learn" style="color:inherit">Pourquoi c'est si dur ?</a></p>
+<p class="lead">Dis à voix haute la <b>couleur de l'encre</b>, pas le mot écrit. Tout se joue au micro : il valide dès que tu dis la bonne réponse. Variantes : chiffres, flèches et formes. <a href="#learn" style="color:inherit">Pourquoi c'est si dur ?</a></p>
+<p class="inst" id="instBox" hidden><button class="btn2" id="install" type="button">📲 Installer l'app</button><span class="lbl2" id="instMsg"></span></p>
 
 <style>
 #left{padding:16px;gap:10px}
@@ -93,6 +99,20 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .cue{display:inline-block;margin:0 0 12px;padding:6px 14px;border-radius:30px;font-weight:800;font-size:17px;border:3px solid var(--sink);background:var(--sbg);color:var(--sink)}
 .cue.inv{background:var(--sink);color:var(--sbg);border-style:dashed;border-color:var(--sbg);outline:3px solid var(--sink)}
 .newc{margin:0 0 10px;font-weight:700;font-size:15px;color:#18a058}
+.digits{letter-spacing:.06em;color:var(--sink)}
+.fig{width:min(62vw,250px);height:auto;display:block;margin:0 auto;overflow:visible}
+.fig .fg *{fill:none;stroke:var(--sink);stroke-width:9;stroke-linejoin:round}
+.fig text{font:700 42px "Times New Roman",Georgia,serif;fill:var(--sink);stroke:var(--sbg);stroke-width:10px;paint-order:stroke;stroke-linejoin:round}
+.hard .fig{background:var(--ssoft);border-radius:20px;width:min(50vw,200px)}
+#right{padding-top:56px}
+.ic{display:inline-block;min-width:1.1em;text-align:center;margin:0 3px 0 2px;font-weight:800}
+.dn{max-width:260px;margin:12px auto 0}.dn input{text-align:center}
+.dlb .rank{margin:0 auto 4px;max-width:300px}
+.miss{margin:12px auto 0;max-width:34ch;font-size:14px;color:var(--smute2)}
+.miss .chips{justify-content:center;margin-top:6px}.miss .chip{min-height:38px;padding:0 12px;font-size:14px}
+.myw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted);margin-top:6px}
+.myw span{display:inline-flex;gap:4px;align-items:center;padding:2px 4px 2px 10px;border-radius:16px;background:light-dark(#f2f4f7,#2a2e36);color:var(--ink)}
+.myw button{min-width:32px;min-height:32px;border:0;background:none;color:var(--muted);font-size:16px}
 #right{overflow-y:auto}
 .stats{font-size:14px;color:var(--smute2);margin:0 auto 10px;max-width:34ch;line-height:1.5}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid light-dark(#14161a66,#ffffff88);vertical-align:-1px;margin:0 3px 0 2px}
@@ -166,12 +186,14 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 <section class="pl" id="cfgp" aria-label="Réglages de la partie">
   <div class="plh"><h2>Réglages</h2><button class="btn2" id="mtest" type="button">🎙 Tester le micro</button></div>
   <div class="cfgg">
-    <div><p class="lbl2">Niveau</p><div class="chips" id="lvls"><button class="chip" data-v="facile">Facile · 4 couleurs</button><button class="chip" data-v="normal">Normal</button><button class="chip" data-v="progressif">Progressif · ça monte</button><button class="chip" data-v="difficile">Difficile · le mot bouge</button></div></div>
+    <div><p class="lbl2">Jeu</p><div class="chips" id="kinds"><button class="chip" data-v="couleurs">🎨 Couleurs</button><button class="chip" data-v="chiffres">🔢 Chiffres</button><button class="chip" data-v="fleches">➡️ Flèches</button><button class="chip" data-v="formes">🔷 Formes</button></div></div>
+    <div><p class="lbl2">Niveau</p><div class="chips" id="lvls"><button class="chip" data-v="facile">Facile · 4 réponses</button><button class="chip" data-v="normal">Normal</button><button class="chip" data-v="progressif">Progressif · ça monte</button><button class="chip" data-v="difficile">Difficile · le mot bouge</button></div></div>
     <div><p class="lbl2">Mode</p><div class="chips" id="sds"><button class="chip" data-v="0">Chrono</button><button class="chip" data-v="1">Mort subite</button></div></div>
     <div><p class="lbl2">Daltonisme</p><div class="chips" id="daltos"><button class="chip" data-v="">Aucun</button><button class="chip" data-v="rv">Rouge-vert</button><button class="chip" data-v="bj">Bleu-jaune</button></div></div>
-    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="inv">Mode inversé</button><button class="chip" id="snd">Son</button></div></div>
+    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="inv">Mode inversé</button><button class="chip" id="focus">Entraînement ciblé</button><button class="chip" id="snd">Son</button></div></div>
   </div>
   <p class="hint" id="cfgHint"></p>
+  <div id="myWords"></div>
 </section>
 <section class="pl" id="pl" aria-label="Joueurs">
   <div class="plh"><h2>Joueurs</h2><button class="lnk" id="resetAll" type="button">Remettre tous les scores à zéro</button></div>
@@ -247,7 +269,7 @@ const stage=$('stage'),stopB=$('stop'),introHTML=stage.innerHTML;
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let rnd=Math.random,mode='local',room=null;
 let dur=30,phase='idle',tEnd=0,score=0,errs=0,cur=null,raf=0,mic=null,micReady=false,consumed=0;
-let ok=0,bonus=0,skips=0,streak=0,bestStreak=0,nPick=0,times=[],errBy={},shownAt=0,t0=0,lastSec=null,watchId=null;
+let ok=0,bonus=0,skips=0,streak=0,bestStreak=0,nPick=0,times=[],errBy={},shownBy={},duelOn=false,lockUntil=0,shownAt=0,t0=0,lastSec=null,watchId=null;
 // phase: idle | waiting (micro) | test | ready (en ligne, prêt) | countdown | running
 // phase: idle | waiting (micro en cours d'ouverture) | countdown | running
 
@@ -261,19 +283,28 @@ const SETS={'':['bleu','noir','jaune','rouge','blanc','vert','rose','gris','oran
   bj:['noir','rouge','rose','vert','blanc','marron','gris']}; // daltonisme bleu-jaune (tritanopie)
 const LV={facile:'Facile',normal:'Normal',progressif:'Progressif',difficile:'Difficile'};
 const DT={'':'',rv:'daltonien rouge-vert',bj:'daltonien bleu-jaune'};
-let cfg={dur:30,lvl:'normal',dalto:'',sd:false,snd:true,inv:false};
+// variantes : ce qu'il faut dire (l'« encre ») et ce qui est écrit (le « mot »)
+const KINDS={couleurs:'Couleurs',chiffres:'Chiffres',fleches:'Flèches',formes:'Formes'};
+const KL={chiffres:['un','deux','trois','quatre','cinq'],fleches:['haut','droite','bas','gauche'],formes:['rond','carre','triangle','etoile','coeur']};
+const LABEL={carre:'carré',etoile:'étoile',coeur:'cœur'};
+const lab=n=>LABEL[n]||n;
+const ICON={un:'1',deux:'2',trois:'3',quatre:'4',cinq:'5',haut:'↑',droite:'→',bas:'↓',gauche:'←',rond:'●',carre:'■',triangle:'▲',etoile:'★',coeur:'♥'};
+let cfg={dur:30,lvl:'normal',dalto:'',sd:false,snd:true,inv:false,kind:'couleurs',focus:false};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('stroop-cfg')||'{}'))}catch(e){}
-if(![30,60,90].includes(+cfg.dur))cfg.dur=30;if(!LV[cfg.lvl])cfg.lvl='normal';if(cfg.dalto===true)cfg.dalto='rv';if(!(cfg.dalto in DT))cfg.dalto='';cfg.inv=!!cfg.inv;
+if(![30,60,90].includes(+cfg.dur))cfg.dur=30;if(!LV[cfg.lvl])cfg.lvl='normal';if(cfg.dalto===true)cfg.dalto='rv';if(!(cfg.dalto in DT))cfg.dalto='';cfg.inv=!!cfg.inv;if(!KINDS[cfg.kind])cfg.kind='couleurs';cfg.focus=!!cfg.focus;
 let PAL=[];
-const palOf=(lvl,dalto)=>{const l=SETS[dalto===true?'rv':dalto||'']||SETS[''];return(lvl==='facile'?l.slice(0,4):l).map(n=>({n,c:ALLC[n]}))};
+let MYW={};try{MYW=JSON.parse(localStorage.getItem('stroop-words')||'{}')||{}}catch(e){}
+const palOf=(lvl,dalto,kind)=>{const l=kind&&KL[kind]?KL[kind]:SETS[dalto===true?'rv':dalto||'']||SETS[''];return(lvl==='facile'?l.slice(0,4):l).map(n=>({n,c:ALLC[n]||null}))};
+const VOC={couleurs:new Set(Object.keys(ALLC))};for(const k in KL)VOC[k]=new Set(KL[k]);
+const swOf=n=>ALLC[n]?`<span class="sw" style="background:${ALLC[n]}"></span>${n}`:`<b class="ic">${ICON[n]||''}</b>${lab(n)}`;
 // progressif : 4 couleurs, puis une de plus tous les 10 mots passés
 const palAt=(pal,lvl,i)=>lvl==='progressif'?pal.slice(0,Math.min(pal.length,4+Math.floor(i/10))):pal;
-const rkey=()=>(cfg.sd?'ms':cfg.dur)+'-'+cfg.lvl+(cfg.dalto==='rv'?'-d':cfg.dalto==='bj'?'-b':'')+(cfg.inv?'-i':'');
-const rlabel=()=>(cfg.sd?'mort subite':cfg.dur+' s')+' · '+LV[cfg.lvl].toLowerCase()+(cfg.dalto?' · '+DT[cfg.dalto]:'')+(cfg.inv?' · inversé':'');
+const rkey=()=>(cfg.sd?'ms':cfg.dur)+'-'+cfg.lvl+(cfg.kind!=='couleurs'?'-'+cfg.kind:cfg.dalto==='rv'?'-d':cfg.dalto==='bj'?'-b':'')+(cfg.inv?'-i':'')+(cfg.focus?'-c':'');
+const rlabel=()=>(cfg.kind!=='couleurs'?KINDS[cfg.kind].toLowerCase()+' · ':'')+(cfg.sd?'mort subite':cfg.dur+' s')+' · '+LV[cfg.lvl].toLowerCase()+(cfg.dalto&&cfg.kind==='couleurs'?' · '+DT[cfg.dalto]:'')+(cfg.inv?' · inversé':'')+(cfg.focus?' · ciblé':'');
 
 // joueurs et scores, gardés dans ce navigateur
 const PK='stroop-players',CK='stroop-current';
-function load(){try{const a=JSON.parse(localStorage.getItem(PK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&typeof x.name==='string').map(x=>({id:x.id,name:x.name,best:x.best||{},hist:x.hist||{},games:+x.games||0})):[]}catch(e){return[]}}
+function load(){try{const a=JSON.parse(localStorage.getItem(PK)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&typeof x.name==='string').map(x=>({id:x.id,name:x.name,best:x.best||{},hist:x.hist||{},games:+x.games||0,defi:x.defi,trap:x.trap||{}})):[]}catch(e){return[]}}
 let players=load(),curId=null;try{curId=localStorage.getItem(CK)}catch(e){}
 if(!players.some(x=>x.id===curId))curId=players[0]?players[0].id:null;
 function save(){try{localStorage.setItem(PK,JSON.stringify(players));localStorage.setItem(CK,curId||'')}catch(e){}}
@@ -315,7 +346,7 @@ $('list').addEventListener('click',e=>{
   if(act==='sel'){curId=x.id;armed=null;save();hint(`C'est au tour de ${x.name}.`);render();return}
   if(!arm(act+x.id)){hint(act==='del'?`Touche encore « Confirmer ? » pour retirer ${x.name}.`:`Touche encore « Confirmer ? » pour effacer les scores de ${x.name}.`);render();return}
   if(act==='del'){players=players.filter(p=>p!==x);if(curId===x.id)curId=players[0]?players[0].id:null;hint(`${x.name} est retiré.`)}
-  else{x.best={};x.hist={};x.games=0;hint(`Les scores de ${x.name} sont remis à zéro.`)}
+  else{x.best={};x.hist={};x.games=0;x.trap={};hint(`Les scores de ${x.name} sont remis à zéro.`)}
   save();render();renderParty();
 });
 $('resetAll').addEventListener('click',()=>{
@@ -323,33 +354,36 @@ $('resetAll').addEventListener('click',()=>{
   if(!players.length)return hint('Aucun joueur.',true);
   if(!arm('all')){$('resetAll').textContent='Sûr ? Touche encore pour tout effacer';return}
   $('resetAll').textContent='Remettre tous les scores à zéro';
-  for(const x of players){x.best={};x.hist={};x.games=0}save();hint('Tous les scores sont remis à zéro.');render();
+  for(const x of players){x.best={};x.hist={};x.games=0;x.trap={}}save();hint('Tous les scores sont remis à zéro.');render();
 });
 
 function applyCfg(fromHost){
-  dur=cfg.dur;PAL=palOf(cfg.lvl,cfg.dalto);
+  dur=cfg.dur;PAL=palOf(cfg.lvl,cfg.dalto,cfg.kind);
   const pr=(id,f)=>{for(const c of $(id).children)c.setAttribute('aria-pressed',f(c))};
   pr('durs',c=>+c.dataset.d===cfg.dur);pr('lvls',c=>c.dataset.v===cfg.lvl);pr('sds',c=>(c.dataset.v==='1')===cfg.sd);
-  pr('daltos',c=>c.dataset.v===cfg.dalto);$('inv').setAttribute('aria-pressed',cfg.inv);$('snd').setAttribute('aria-pressed',cfg.snd);
+  pr('daltos',c=>c.dataset.v===cfg.dalto);pr('kinds',c=>c.dataset.v===cfg.kind);$('daltos').classList.toggle('off',cfg.kind!=='couleurs');$('inv').setAttribute('aria-pressed',cfg.inv);$('focus').setAttribute('aria-pressed',cfg.focus);$('snd').setAttribute('aria-pressed',cfg.snd);
   $('durs').classList.toggle('off',cfg.sd);
   $('timeLbl').textContent=cfg.sd?'Temps écoulé':'Temps';
   if(phase==='idle')$('time').textContent=cfg.sd?0:dur;
-  $('cfgHint').innerHTML=`Couleurs : ${PAL.map(x=>`<span class="sw" style="background:${x.c}"></span>${x.n}`).join(' ')}<br>`+(cfg.lvl==='progressif'?'Progressif : on commence avec les 4 premières, puis une couleur de plus tous les 10 mots. ':'')+(cfg.inv?'Inversé : quand « Lis le mot » s\'affiche, dis le mot écrit, pas sa couleur. ':'')+(cfg.sd?'Mort subite : la partie s\'arrête à la première erreur.':'Chaque erreur coûte 2 secondes.')+' Une série de 5 bonnes réponses d\'affilée donne 1 point bonus.';
+  const rule={couleurs:'',chiffres:'Chiffres : dis <b>combien il y a de chiffres</b>, pas le chiffre écrit (« 2 2 2 » → trois). ',fleches:'Flèches : dis <b>où pointe la flèche</b>, pas le mot écrit dedans. ',formes:'Formes : dis <b>la forme</b>, pas le mot écrit dedans. '}[cfg.kind];
+  $('cfgHint').innerHTML=rule+`${cfg.kind==='couleurs'?'Couleurs':'Réponses'} : ${PAL.map(x=>swOf(x.n)).join(' ')}<br>`+(cfg.lvl==='progressif'?'Progressif : on commence avec les 4 premières réponses, puis une de plus tous les 10 mots. ':'')+(cfg.inv?(cfg.kind==='couleurs'?'Inversé : quand « Lis le mot » s\'affiche, dis le mot écrit, pas sa couleur. ':'Inversé : quand « Lis le mot » s\'affiche, dis ce qui est écrit. '):'')+(cfg.focus?trapHint():'')+(cfg.sd?'Mort subite : la partie s\'arrête à la première erreur.':'Chaque erreur coûte 2 secondes.')+' Une série de 5 bonnes réponses d\'affilée donne 1 point bonus.';
   if(!fromHost)try{localStorage.setItem('stroop-cfg',JSON.stringify(cfg))}catch(e){}
-  render();
+  render();renderWords();
 }
 function setCfg(k,v){
   if(phase!=='idle')return;
   if(party)return hint('Les réglages sont bloqués pendant la soirée.',true);
   if(mode==='online'&&room){if(!room.host)return ohint("C'est l'hôte qui choisit les réglages.",true);if(hostSt.phase==='play')return}
   cfg[k]=v;applyCfg();
-  if(mode==='online'&&room&&room.host){Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv});publishState(true)}
+  if(mode==='online'&&room&&room.host){Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv,kind:cfg.kind});publishState(true)}
 }
 $('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&!cfg.sd)setCfg('dur',+b.dataset.d)});
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('lvl',b.dataset.v)});
 $('sds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('sd',b.dataset.v==='1')});
 $('daltos').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('dalto',b.dataset.v)});
 $('inv').addEventListener('click',()=>setCfg('inv',!cfg.inv));
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('kind',b.dataset.v)});
+$('focus').addEventListener('click',()=>{if(phase!=='idle'||party)return;cfg.focus=!cfg.focus;applyCfg(mode==='online'&&room&&!room.host)});
 $('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;applyCfg(mode==='online'&&room&&!room.host);if(cfg.snd){unlockAudio();SND.ok()}});
 $('mtest').addEventListener('click',()=>micTest());
 
@@ -361,7 +395,7 @@ const SND={ok:()=>beep(880,.07),bonus:()=>{beep(880,.06);beep(1320,.09,'sine',.0
 applyCfg();
 
 function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList.toggle('on',!!on)}
-function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':''}
+function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':'';if(phase==='test')testHeard(t)}
 
 // couleurs dites dans un texte, dans l'ordre
 // mots entendus -> couleur (avec les accords et ce que la reconnaissance vocale comprend souvent de travers)
@@ -376,11 +410,25 @@ const SAY={bleu:'bleu',bleue:'bleu',bleus:'bleu',bleues:'bleu',blue:'bleu',bleuh
   violet:'violet',violette:'violet',violets:'violet',violettes:'violet',viollet:'violet',
   vert:'vert',verte:'vert',verts:'vert',vertes:'vert',ver:'vert',vers:'vert',verre:'vert',verres:'vert',vair:'vert',
   orange:'orange',oranges:'orange',orang:'orange',
-  blanc:'blanc',blanche:'blanc',blancs:'blanc',blanches:'blanc',blan:'blanc',blancheur:'blanc'};
+  blanc:'blanc',blanche:'blanc',blancs:'blanc',blanches:'blanc',blan:'blanc',blancheur:'blanc',
+  // chiffres (la reconnaissance écrit souvent le chiffre)
+  un:'un',une:'un',hun:'un','1':'un',deux:'deux',deu:'deux','2':'deux',trois:'trois',troi:'trois',troie:'trois','3':'trois',
+  quatre:'quatre',quatres:'quatre',katre:'quatre',catre:'quatre','4':'quatre',cinq:'cinq',cinque:'cinq',sink:'cinq',sainq:'cinq','5':'cinq',
+  // flèches
+  haut:'haut',haute:'haut',hauts:'haut',oh:'haut',eau:'haut',ho:'haut',o:'haut',bas:'bas',basse:'bas',ba:'bas',bah:'bas',bat:'bas',
+  gauche:'gauche',gauches:'gauche',goche:'gauche',gosh:'gauche',droite:'droite',droit:'droite',droites:'droite',adroite:'droite',drouate:'droite',
+  // formes
+  rond:'rond',ronde:'rond',ronds:'rond',rong:'rond',cercle:'rond',cercles:'rond',sercle:'rond',carre:'carre',carree:'carre',carres:'carre',carrees:'carre',care:'carre',quarre:'carre',
+  triangle:'triangle',triangles:'triangle',etoile:'etoile',etoiles:'etoile',etoil:'etoile',coeur:'coeur',coeurs:'coeur',keur:'coeur',choeur:'coeur'};
+// mots ajoutés par le joueur depuis le test du micro, par variante
+const normW=t=>(t||'').toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
 // un mot reconnu, ou deux morceaux collés (« ma ron » -> maron) ; « passe » fait sauter le mot
-function colorsIn(t){
-  const w=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(Boolean),out=[];
-  for(let i=0;i<w.length;i++){if(SAY[w[i]])out.push(SAY[w[i]]);else if(i+1<w.length&&SAY[w[i]+w[i+1]]&&!SAY[w[i+1]]){out.push(SAY[w[i]+w[i+1]]);i++}}
+function colorsIn(t,kind){
+  const w=normW(t),out=[],my=MYW[kind||cfg.kind]||{};
+  for(let i=0;i<w.length;i++){
+    let hit=0;for(let k=Math.min(3,w.length-i);k>=1&&!hit;k--){const key=w.slice(i,i+k).join(' ');if(my[key]){out.push(my[key]);hit=k}}
+    if(hit){i+=hit-1;continue}
+    if(SAY[w[i]])out.push(SAY[w[i]]);else if(i+1<w.length&&SAY[w[i]+w[i+1]]&&!SAY[w[i+1]]){out.push(SAY[w[i]+w[i+1]]);i++}}
   return out}
 // texte d'une phrase en cours (partiel) ou terminée (final) : ne traite que les nouvelles couleurs
 function handle(text,final){
@@ -393,32 +441,73 @@ function handle(text,final){
 // contraste entre deux couleurs (pour le fond du niveau difficile)
 const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-function wordHTML(w,ink,hard,cue){
+const R2=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
+const hardWrap=h=>`<div class="hard" style="--x:${R2(-9,9)}%;--y:${R2(-22,22)}%;--s:${R2(.65,1)};--dx:${R2(-14,14)}px;--dy:${R2(-14,14)}px">${h}</div>`;
+const STAR=(()=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?44:104;p.push((Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r+8).toFixed(1))}return p.join(' ')})();
+const SHAPE={rond:'<circle r="96"/>',carre:'<rect x="-88" y="-88" width="176" height="176" rx="6"/>',triangle:'<polygon points="0,-100 104,82 -104,82"/>',etoile:`<polygon points="${STAR}"/>`,
+  coeur:'<path d="M0,96 C-60,52 -110,12 -110,-34 C-110,-80 -62,-102 -30,-90 C-12,-84 0,-70 0,-58 C0,-70 12,-84 30,-90 C62,-102 110,-80 110,-34 C110,12 60,52 0,96Z"/>'};
+const ROT={droite:0,bas:90,gauche:180,haut:-90};
+// variantes : chiffres répétés, flèche ou forme avec un mot dedans
+function itemHTML(kind,w,ink,hard,cue){
+  const cu=cue===undefined?'':cue?'<div class="cue inv">📖 Lis le mot</div>':`<div class="cue">${{chiffres:'🔢 Combien ?',fleches:'➡️ Dis la direction',formes:'🔷 Dis la forme'}[kind]}</div>`;
+  let h;
+  if(kind==='chiffres'){const d=KL.chiffres.indexOf(w)+1,n=KL.chiffres.indexOf(ink)+1;h=`<div class="word digits">${Array(n).fill(d).join(' ')}</div>`}
+  else{const W=lab(w),T=W[0].toUpperCase()+W.slice(1),ty=kind==='formes'&&ink==='triangle'?34:kind==='formes'&&ink==='coeur'?-6:12;
+    const g=kind==='fleches'?`<g transform="rotate(${ROT[ink]})"><polygon points="-104,-34 18,-34 18,-82 108,0 18,82 18,34 -104,34"/></g>`:SHAPE[ink];
+    h=`<svg class="fig" viewBox="-120 -120 240 240" role="img" aria-label="${T}"><g class="fg">${g}</g><text y="${ty}" text-anchor="middle" dominant-baseline="middle">${esc(T)}</text></svg>`}
+  return cu+(hard?hardWrap(h):h);
+}
+function wordHTML(w,ink,hard,cue,kind){
+  kind=kind||cfg.kind;if(kind!=='couleurs'&&KL[kind])return itemHTML(kind,w,ink,hard,cue);
   const txt=w[0].toUpperCase()+w.slice(1),cls='word'+(LIGHT.includes(ink)?' lt':DARK.includes(ink)?' dk':''),st=`color:${ALLC[ink]}`;
   const cu=cue===undefined?'':cue?'<div class="cue inv">📖 Lis le mot</div>':'<div class="cue">🎨 Dis la couleur</div>';
   if(!hard)return cu+`<div class="${cls}" style="${st}">${txt}</div>`;
   // difficile : un fond d'une autre couleur, une taille et une place au hasard, et le mot qui bouge
   const bgs=Object.entries(ALLC).filter(([n,c])=>n!==ink&&n!==w&&contrast(ALLC[ink],c)>=2);
-  const bg=bgs.length?bgs[Math.random()*bgs.length|0][1]:'#fff',R=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
-  return cu+`<div class="hard" style="--x:${R(-9,9)}%;--y:${R(-28,28)}%;--s:${R(.65,1)};--dx:${R(-14,14)}px;--dy:${R(-14,14)}px"><div class="${cls}" style="${st};background:${bg}">${txt}</div></div>`;
+  const bg=bgs.length?bgs[Math.random()*bgs.length|0][1]:'#fff';
+  return cu+hardWrap(`<div class="${cls}" style="${st};background:${bg}">${txt}</div>`);
 }
 // le n-ième mot d'une suite (pour regarder un autre joueur en ligne) : même tirage que pick()
-function draw(r,pal,prev,inv){let w,k;do{w=pal[r()*pal.length|0];k=pal[r()*pal.length|0]}while(w===k||(prev&&(w.n===prev.w||k.n===prev.ink)));const iv=inv?r()<.3:false;return{w:w.n,ink:k.n,inv:iv,target:iv?w.n:k.n}}
-function seqAt(seed,n,S){const r=rng(seed),pal=palOf(S.lvl,S.dalto);let c=null;for(let i=0;i<=n;i++)c=draw(r,palAt(pal,S.lvl,i),c,!!S.inv);return c}
+// jamais deux fois de suite le même mot, la même encre ou la même réponse (le micro ignorerait la 2e)
+function draw(r,pal,prev,inv){let w,k,iv,n=0;do{w=pal[r()*pal.length|0];k=pal[r()*pal.length|0];iv=inv?r()<.3:false}while(w===k||(prev&&(w.n===prev.w||k.n===prev.ink||(iv?w:k).n===prev.target)&&++n<500));return{w:w.n,ink:k.n,inv:iv,target:iv?w.n:k.n}}
+function seqAt(seed,n,S){const r=rng(seed),pal=palOf(S.lvl,S.dalto,S.kind);let c=null;for(let i=0;i<=n;i++)c=draw(r,palAt(pal,S.lvl,i),c,!!S.inv);return c}
 
+// entraînement ciblé : les réponses qui te piègent sortent plus souvent
+function trapStore(){const m=me();if(m)return m.trap=m.trap||{};try{return JSON.parse(localStorage.getItem('stroop-trap')||'{}')||{}}catch(e){return{}}}
+function trapWeight(n,K){const v=K[n]||[0,0];return 1+8*v[0]/(v[1]+4)+1.5*(errBy[n]||0)}
+function trapTop(){const K=trapStore()[cfg.kind]||{};return Object.entries(K).filter(([n,v])=>v[0]>0&&VOC[cfg.kind].has(n)).sort((a,b)=>b[1][0]/(b[1][1]+4)-a[1][0]/(a[1][1]+4)).slice(0,3).map(([n])=>n)}
+function trapHint(){const t=trapTop();return t.length?`Entraînement ciblé : tes pièges (${t.map(swOf).join(', ')}) sortent plus souvent. `:'Entraînement ciblé : joue quelques parties, le jeu repère tes erreurs et fait revenir ces réponses plus souvent. '}
+function trapSave(){
+  if(!Object.keys(shownBy).length)return;
+  const m=me(),T=trapStore(),K=T[cfg.kind]=T[cfg.kind]||{};
+  for(const n in shownBy){const v=K[n]||[0,0];v[0]+=errBy[n]||0;v[1]+=shownBy[n];if(v[1]>200){v[0]/=2;v[1]/=2}K[n]=v}
+  if(m)save();else try{localStorage.setItem('stroop-trap',JSON.stringify(T))}catch(e){}
+}
+function drawFocus(pal,prev,inv){
+  for(let t=0;t<50;t++){const c=drawFocus1(pal,prev,inv);if(!prev||c.target!==prev.target)return c}return draw(Math.random,pal,prev,inv)}
+function drawFocus1(pal,prev,inv){
+  const K=trapStore()[cfg.kind]||{},ks=pal.filter(x=>!prev||x.n!==prev.ink);
+  let tot=ks.reduce((a,x)=>a+trapWeight(x.n,K),0),r=Math.random()*tot,k=ks[ks.length-1];
+  for(const x of ks){r-=trapWeight(x.n,K);if(r<=0){k=x;break}}
+  const ws=pal.filter(x=>x!==k&&(!prev||x.n!==prev.w)),w=(ws.length?ws:pal.filter(x=>x!==k))[Math.random()*(ws.length||pal.length-1)|0];
+  const iv=inv?Math.random()<.3:false;return{w:w.n,ink:k.n,inv:iv,target:iv?w.n:k.n};
+}
 function pick(){
   if(meas)return measPick();
   const pal=palAt(PAL,cfg.lvl,nPick),grew=cfg.lvl==='progressif'&&nPick>0&&pal.length>palAt(PAL,cfg.lvl,nPick-1).length;
-  cur=draw(rnd,pal,cur,cfg.inv);nPick++;shownAt=performance.now();
-  stage.innerHTML=(grew?`<p class="newc"><span class="sw" style="background:${pal[pal.length-1].c}"></span>Nouvelle couleur : ${pal[pal.length-1].n}</p>`:'')+wordHTML(cur.w,cur.ink,cfg.lvl==='difficile',cfg.inv?cur.inv:undefined)+'<div class="mark" id="mark"></div>';
+  cur=cfg.focus&&mode==='local'&&!defi?drawFocus(pal,cur,cfg.inv):draw(rnd,pal,cur,cfg.inv);nPick++;shownAt=performance.now();shownBy[cur.target]=(shownBy[cur.target]||0)+1;
+  const nw=pal[pal.length-1];
+  stage.innerHTML=(grew?`<p class="newc">Nouvelle ${cfg.kind==='couleurs'?'couleur':'réponse'} : ${swOf(nw.n)}</p>`:'')+wordHTML(cur.w,cur.ink,cfg.lvl==='difficile',cfg.inv?cur.inv:undefined)+'<div class="mark" id="mark"></div>';
 }
 function flash(kind){const m=$('mark');if(!m)return;
-  m.textContent={skip:'↷',ok:'✓',bonus:'✓ +1',bad:cfg.sd?'✗':'✗ −2 s'}[kind];m.style.color=kind==='bad'?'#e3161b':kind==='bonus'?'#18a058':'var(--smute)';m.classList.toggle('sm',kind==='bad'&&!cfg.sd||kind==='bonus');m.classList.add('on');
+  m.textContent={skip:'↷',ok:'✓',bonus:'✓ +1',bad:duelOn?'✗ −1':cfg.sd?'✗':'✗ −2 s'}[kind];m.style.color=kind==='bad'?'#e3161b':kind==='bonus'?'#18a058':'var(--smute)';m.classList.toggle('sm',kind==='bad'&&(!cfg.sd||duelOn)||kind==='bonus');m.classList.add('on');
   if(kind==='bad'){const w=stage.querySelector('.word');if(w){w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}}
   setTimeout(()=>m.classList.remove('on'),kind==='bad'||kind==='bonus'?500:180)}
 
-const sendSc=()=>{if(mode==='online'&&room)send({t:'sc',score,errs,n:nPick})};
+const DUEL_N=20;
+const sendSc=()=>{if(mode==='online'&&room)send({t:'sc',score:duelOn?ok:score,errs,n:nPick})};
 function answer(n){
+  if(n!=='passe'&&!VOC[cfg.kind].has(n))return;
   if(phase==='test')return testHit(n);
   if(phase!=='running'||!cur)return;
   if(n==='passe'){skips++;streak=0;if(defi)defi.pen+=5;if(meas&&++meas.i>=meas.list.length)return end('done');pick();flash('skip');SND.skip()}
@@ -426,12 +515,15 @@ function answer(n){
   else if(n===cur.target){
     ok++;score++;streak++;times.push(performance.now()-shownAt);bestStreak=Math.max(bestStreak,streak);
     const b=streak%5===0;if(b){score++;bonus++}
-    if(defi){$('score').textContent=ok+'/'+DEFI_N;$('bar').style.width=ok/DEFI_N*100+'%';if(ok>=DEFI_N){SND.ok();return end('done')}}else $('score').textContent=score;
+    if(defi){$('score').textContent=ok+'/'+DEFI_N;$('bar').style.width=ok/DEFI_N*100+'%';if(ok>=DEFI_N){SND.ok();return end('done')}}
+    else if(duelOn){$('score').textContent=ok+'/'+DUEL_N;$('bar').style.width=ok/DUEL_N*100+'%';if(ok>=DUEL_N){SND.ok();sendSc();return end('done')}}
+    else $('score').textContent=score;
     pick();flash(b?'bonus':'ok');b?SND.bonus():SND.ok();
   }else{
     errs++;streak=0;errBy[cur.target]=(errBy[cur.target]||0)+1;$('err').textContent=errs;flash('bad');SND.bad();
     if(defi)defi.pen+=2;
     if(meas){meas.err[cur.type]++;return}
+    if(duelOn){ok=Math.max(0,ok-1);$('score').textContent=ok+'/'+DUEL_N;$('bar').style.width=ok/DUEL_N*100+'%';sendSc();return}
     if(cfg.sd){sendSc();return end('done')}
     tEnd-=2000;
   }
@@ -442,7 +534,7 @@ function tick(){
   const now=performance.now();
   if(meas)return;
   if(defi){$('time').textContent=((now-t0)/1000+defi.pen).toFixed(1).replace('.',',');if(now-t0>600000)end('aborted');return}
-  if(cfg.sd){const el=(now-t0)/1000;$('time').textContent=Math.floor(el);if(el>=300)end('done');return}
+  if(cfg.sd||duelOn){const el=(now-t0)/1000;$('time').textContent=Math.floor(el);if(el>=300)end('done');return}
   const left=Math.max(0,tEnd-now),s=Math.ceil(left/1000);
   if(s!==lastSec){lastSec=s;if(s<=3&&s>0)SND.tick()}
   $('time').textContent=s;$('bar').style.width=Math.min(100,left/(dur*1000)*100)+'%';
@@ -474,7 +566,7 @@ function showError(code){
   stage.innerHTML=`<p class="res">Pas de micro</p><p class="msg err">${why[code]||"Le micro n'a pas pu démarrer. Réessaie."}</p><p style="margin:18px 0 0"><button class="cta" id="go">Réessayer</button></p>`;
 }
 
-function resetRound(){score=0;errs=0;ok=0;bonus=0;skips=0;streak=0;bestStreak=0;nPick=0;times=[];errBy={};cur=null;consumed=0;
+function resetRound(){score=0;errs=0;ok=0;bonus=0;skips=0;streak=0;bestStreak=0;nPick=0;times=[];errBy={};shownBy={};lockUntil=0;cur=null;consumed=0;
   $('score').textContent=0;$('err').textContent=0;$('bar').style.width='100%';$('time').textContent=cfg.sd?0:dur}
 // ouvre le micro (directement depuis un clic), puis okFn quand il écoute
 function openMic(okFn){
@@ -486,26 +578,41 @@ function openMic(okFn){
   mic.start().then(()=>{if(phase==='waiting')okFn()})
     .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';if(defi){defi=null;defiRestore()}if(meas){meas=null;defiRestore()}const c=e&&e.code;if(c==='stopped'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}showError(c)});
 }
-function start(){rnd=Math.random;resetRound();openMic(()=>{phase='countdown';countdown(3)})}
-function beginRound(seed){if(room){room.lastEnd=null;room.lastStats=''}rnd=rng(seed);resetRound();heard('');phase='countdown';stopB.style.display='block';countdown(3)}
+function start(){rnd=Math.random;duelOn=false;resetRound();openMic(()=>{phase='countdown';countdown(3)})}
+function beginRound(seed){if(room){room.lastEnd=null;room.lastStats=''}rnd=rng(seed);duelOn=!!(room&&room.st&&room.st.game==='duel');resetRound();if(duelOn){$('score').textContent='0/'+DUEL_N;$('bar').style.width='0%';$('timeLbl').textContent='Temps écoulé';$('time').textContent=0}heard('');phase='countdown';stopB.style.display='block';countdown(3)}
 
 // test du micro : chaque couleur s'allume quand le micro la comprend
 let testSeen={};
 function micTest(){
   if(phase!=='idle')return;
   if(mode==='online'&&room&&room.st&&room.st.phase==='play')return;
-  openMic(()=>{phase='test';testSeen={};stopB.textContent='Terminer';drawTest()});
+  openMic(()=>{phase='test';testSeen={};testMiss=null;testAdded='';stopB.textContent='Terminer';drawTest()});
 }
+let testMiss=null,testAdded='';
 function drawTest(){
-  const done=PAL.filter(x=>testSeen[x.n]).length;
-  stage.innerHTML=`<p class="res" style="margin-bottom:4px">Test du micro</p><p class="msg" style="margin:0 auto 10px">Dis chaque couleur une fois, lentement.</p><div class="tgrid">${PAL.map(x=>`<span class="tc${testSeen[x.n]?' ok':''}"><i class="sw" style="background:${x.c}"></i>${x.n}${testSeen[x.n]?' ✓':''}</span>`).join('')}</div><p class="msg">${done===PAL.length?'<b>Parfait, le micro comprend tout !</b> Touche Terminer.':`${done} sur ${PAL.length}. Si une couleur ne passe pas, regarde à gauche ce que le micro a compris.`}</p>`;
+  const done=PAL.filter(x=>testSeen[x.n]).length,C=cfg.kind==='couleurs',nm=C?'couleur':'réponse';
+  const words=testMiss?normW(testMiss):[];
+  const miss=testMiss?(words.length>3?`<p class="miss">Le micro a compris « ${esc(testMiss)} ». Dis un seul mot à la fois pour pouvoir l'ajouter.</p>`
+    :`<div class="miss">Le micro a compris <b>« ${esc(testMiss)} »</b>. Si c'était une ${nm}, touche-la : le jeu l'acceptera la prochaine fois.<div class="chips">${PAL.map(x=>`<button class="chip" data-addw="${x.n}">${swOf(x.n)}</button>`).join('')}</div></div>`):'';
+  stage.innerHTML=`<p class="res" style="margin-bottom:4px">Test du micro</p><p class="msg" style="margin:0 auto 10px">Dis chaque ${nm} une fois, lentement.</p><div class="tgrid">${PAL.map(x=>`<span class="tc${testSeen[x.n]?' ok':''}">${C?`<i class="sw" style="background:${x.c}"></i>${x.n}`:swOf(x.n)}${testSeen[x.n]?' ✓':''}</span>`).join('')}</div>${testAdded?`<p class="msg" style="color:var(--ok)">${testAdded}</p>`:''}<p class="msg">${done===PAL.length?'<b>Parfait, le micro comprend tout !</b> Touche Terminer.':`${done} sur ${PAL.length}.`}</p>${miss}`;
 }
-function testHit(n){if(n!=='passe'){testSeen[n]=true;drawTest()}}
+function testHit(n){if(n!=='passe'){testSeen[n]=true;testMiss=null;testAdded='';drawTest()}}
+function testHeard(t){if(phase!=='test'||!t||!t.trim())return;const cs=colorsIn(t).filter(n=>n==='passe'||VOC[cfg.kind].has(n));if(!cs.length){testMiss=t.trim();testAdded='';drawTest()}}
+function addWord(n){
+  const key=normW(testMiss).join(' ');if(!key||!VOC[cfg.kind].has(n))return;
+  (MYW[cfg.kind]=MYW[cfg.kind]||{})[key]=n;try{localStorage.setItem('stroop-words',JSON.stringify(MYW))}catch(e){}
+  testSeen[n]=true;testAdded=`« ${esc(key)} » compte maintenant pour ${esc(lab(n))}.`;testMiss=null;drawTest();renderWords();
+}
+function renderWords(){
+  const B=$('myWords');if(!B)return;const L=MYW[cfg.kind]||{},ks=Object.keys(L);
+  B.innerHTML=ks.length?`<div class="myw">Tes mots pour le micro :${ks.map(k=>`<span>« ${esc(k)} » → ${esc(lab(L[k]))}<button type="button" data-delw="${esc(k)}" aria-label="Retirer ${esc(k)}">✕</button></span>`).join('')}</div>`:'';
+}
+$('myWords').addEventListener('click',e=>{const b=e.target.closest('[data-delw]');if(!b)return;const L=MYW[cfg.kind]||{};delete L[b.dataset.delw];try{localStorage.setItem('stroop-words',JSON.stringify(MYW))}catch(e){}renderWords()});
 
 function statsHTML(){
   const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length/1000).toFixed(2).replace('.',','):'–';
-  const worst=Object.entries(errBy).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`<span class="sw" style="background:${ALLC[c]}"></span>${c} (${n})`).join(', ');
-  return `<p class="stats">${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''}${bonus?` · +${bonus} bonus`:''} · ${errs} erreur${errs>1?'s':''}${skips?` · ${skips} passé${skips>1?'s':''}`:''}<br>Temps moyen : <b>${avg} s</b> par mot · meilleure série : <b>${bestStreak}</b>${worst?`<br>Le plus piégeux : ${worst}`:''}</p>`;
+  const worst=Object.entries(errBy).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`${swOf(c)} (${n})`).join(', ');
+  return `<p class="stats">${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''}${bonus&&!duelOn?` · +${bonus} bonus`:''} · ${errs} erreur${errs>1?'s':''}${skips?` · ${skips} passé${skips>1?'s':''}`:''}<br>Temps moyen : <b>${avg} s</b> par mot · meilleure série : <b>${bestStreak}</b>${worst?`<br>Le plus piégeux : ${worst}`:''}</p>`;
 }
 function histHTML(a){const mx=Math.max(...a,1);return `<div class="hist" role="img" aria-label="Tes dernières parties : ${a.join(', ')}">${a.map((v,i)=>`<i style="height:${Math.max(6,v/mx*100)}%"${i===a.length-1?' class="last"':''}></i>`).join('')}</div><p class="lbl" style="margin:2px 0 10px">Tes ${a.length} dernières parties</p>`}
 
@@ -521,10 +628,12 @@ function end(how){
   if(how==='done'){if(!cfg.sd){$('bar').style.width='0%';$('time').textContent=0}}
   if(mode==='online'){
     rnd=Math.random;
-    if(room&&(was==='running'||was==='countdown')){send({t:'fin',score,errs,ab:how!=='done'});room.lastStats=statsHTML()}
+    if(room&&(was==='running'||was==='countdown')){send({t:'fin',score:duelOn?ok:score,errs,ab:how!=='done',win:duelOn&&ok>=DUEL_N,time:+((performance.now()-t0)/1000).toFixed(2)});room.lastStats=statsHTML()}
     else if(room&&was==='ready')send({t:'ready',on:false});
+    duelOn=false;$('timeLbl').textContent=cfg.sd?'Temps écoulé':'Temps';
     if(room)room.lastEnd=how;onlineStage();return;
   }
+  if(was==='running')trapSave();
   if(how==='lost'&&was!=='running'){showError('lost');return}
   if(party&&(was==='running'||was==='countdown'))return partyAfterTurn(how);
   let rec='',hist='';const m=me(),k=rkey();
@@ -548,11 +657,55 @@ function defiPut(m,d){if(m){m.defi=d;save()}else try{localStorage.setItem('stroo
 function defiIntro(){
   if(phase!=='idle'||party)return;
   const m=me(),d=defiGet(m);
-  stage.innerHTML=`<p class="res" style="margin-bottom:6px">🏁 Défi du jour</p><p class="lbl" style="margin:0">${dayLabel(today())}</p><p class="msg">20 mots, la même suite pour tout le monde aujourd'hui. Va le plus vite possible ! Chaque erreur ajoute 2 s, et dire « passe » ajoute 5 s.</p>${d.best?`<p class="msg">${m?esc(m.name)+' : t':'T'}on meilleur temps : <b>${fmt(d.best)}</b> (${d.tries} essai${d.tries>1?'s':''})</p>`:''}<p style="margin:14px 0 0"><button class="cta sm" id="defiGo">C'est parti</button></p><p><button class="mini" id="defiBack">Retour</button></p>`;
+  stage.innerHTML=`<p class="res" style="margin-bottom:6px">🏁 Défi du jour</p><p class="lbl" style="margin:0">${dayLabel(today())}</p><p class="msg">20 mots, la même suite pour tout le monde aujourd'hui. Va le plus vite possible ! Chaque erreur ajoute 2 s, et dire « passe » ajoute 5 s.</p>${d.best?`<p class="msg">${m?esc(m.name)+' : t':'T'}on meilleur temps : <b>${fmt(d.best)}</b> (${d.tries} essai${d.tries>1?'s':''})</p>`:''}
+    <div class="addf dn"><input id="defiName" maxlength="20" autocomplete="off" placeholder="Ton pseudo" aria-label="Ton pseudo pour le classement" value="${esc(defiName())}"></div><p class="lbl" id="defiErr" style="margin:4px 0 0"></p>
+    <p style="margin:10px 0 0"><button class="cta sm" id="defiGo">C'est parti</button></p><div id="dlb" class="dlb"></div><p><button class="mini" id="defiBack">Retour</button></p>`;
+  setTimeout(()=>{dlbOpen();dlbRender()},0);
+}
+// ---------- classement commun du défi : chaque meilleur temps est gardé par le relais public ----------
+const DTOP='stroop-fr-v1/defi/';
+let dlb={key:null,rows:{},client:null,st:'',pend:null};
+const slug=n=>normW(n).join('-').slice(0,24)||'joueur';
+function defiName(){return cleanName((me()&&me().name)||ls.get('stroop-defi-name')||ls.get('stroop-online-name')||'')}
+const dlbKey=()=>today()+'-'+(cfg.dalto||'n');
+function dlbOpen(){
+  const k=dlbKey();if(dlb.key===k&&dlb.client)return;
+  try{dlb.client&&dlb.client.end(true)}catch(e){}
+  dlb={key:k,rows:{},client:null,st:'load',pend:dlb.key===k?dlb.pend:null};
+  loadLib().then(()=>{
+    if(dlb.key!==k)return;
+    const c=window.mqtt.connect(BROKER,{clientId:'stroopd_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:5000,connectTimeout:10000});
+    dlb.client=c;
+    c.on('connect',()=>{dlb.st='ok';c.subscribe(DTOP+k+'/+',{qos:0});if(dlb.pend){dlbSend(dlb.pend);dlb.pend=null}dlbRender()});
+    c.on('offline',()=>{dlb.st='off';dlbRender()});
+    c.on('message',(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}
+      const id=t.split('/').pop(),tt=+m.t;if(!m||typeof m.n!=='string'||!(tt>=3&&tt<=900))return;
+      dlb.rows[id]={n:cleanName(m.n)||'?',t:tt,e:int(m.e)};dlbRender()});
+  }).catch(()=>{dlb.st='off';dlbRender()});
+}
+function dlbSend(r){const c=dlb.client;if(c&&c.connected)c.publish(DTOP+dlb.key+'/'+myId+'_'+slug(r.n),JSON.stringify(r),{qos:1,retain:true});else dlb.pend=r}
+// publie le temps s'il bat le meilleur temps déjà envoyé aujourd'hui avec ce pseudo
+function dlbPublish(n,t,e){
+  let P={};try{P=JSON.parse(ls.get('stroop-defi-pub')||'{}')||{}}catch(x){}
+  const k=dlbKey();if(P.k!==k)P={k,b:{}};const s=slug(n);
+  if(P.b[s]&&P.b[s]<=t)return false;
+  P.b[s]=+t.toFixed(2);ls.set('stroop-defi-pub',JSON.stringify(P));
+  const r={n,t:+t.toFixed(2),e};dlb.rows[myId+'_'+s]=r;dlbSend(r);return true;
+}
+function dlbRender(){
+  const B=$('dlb');if(!B)return;
+  const rows=Object.entries(dlb.rows).map(([id,r])=>({id,...r})).sort((a,b)=>a.t-b.t),mine=rows.findIndex(r=>r.id.startsWith(myId+'_'));
+  const top=rows.slice(0,10);if(mine>=10)top.push(rows[mine]);
+  B.innerHTML=`<p class="lbl" style="margin:12px 0 4px">Classement du jour · tout le monde${cfg.dalto?' · '+DT[cfg.dalto]:''}</p>`+
+    (top.length?`<ol class="rank">${top.map(r=>`<li class="${r.id.startsWith(myId+'_')?'me':''}"><span>${rows.indexOf(r)+1}.</span><span class="n">${esc(r.n)}</span><span class="p">${fmt(r.t)}</span></li>`).join('')}</ol><p class="lbl" style="margin:0">${rows.length} joueur${rows.length>1?'s':''} aujourd'hui</p>`
+      :`<p class="msg" style="margin-top:0">${dlb.st==='off'?'Classement indisponible : pas de connexion.':dlb.st==='load'?'Chargement…':'Personne encore aujourd\'hui : sois le premier !'}</p>`);
 }
 function defiStart(){
   if(phase!=='idle')return;
-  cfgSave={...cfg};Object.assign(cfg,{lvl:'normal',inv:false,sd:false});PAL=palOf('normal',cfg.dalto);
+  const inp=$('defiName');
+  if(inp){const n=cleanName(inp.value);if(!n){$('defiErr').textContent='Écris ton pseudo pour le classement.';inp.focus();return}ls.set('stroop-defi-name',n)}
+  if(!defiName()){defiIntro();return}
+  cfgSave={...cfg};Object.assign(cfg,{lvl:'normal',inv:false,sd:false,kind:'couleurs',focus:false});PAL=palOf('normal',cfg.dalto);
   defi={date:today(),pen:0};rnd=rng(seedOf(defi.date+(cfg.dalto||'')));resetRound();
   $('timeLbl').textContent='Chrono';$('time').textContent='0,0';$('score').textContent='0/'+DEFI_N;$('bar').style.width='0%';
   openMic(()=>{phase='countdown';countdown(3)});
@@ -564,13 +717,12 @@ function defiEnd(how){
   if(how!=='done'||ok<DEFI_N){stage.innerHTML=`<p class="res">Défi arrêté</p>${how==='lost'?`<p class="msg err">${why.lost}</p>`:''}<p style="margin:14px 0 0"><button class="cta sm" id="defiGo">Réessayer</button></p><p><button class="mini" id="defiBack">Retour</button></p>`;return}
   const m=me(),d=defiGet(m),first=!d.best,rec=!d.best||t<d.best;
   d.tries++;if(rec){d.best=+t.toFixed(2);d.errs=errs}defiPut(m,d);
-  // classement du jour sur ce téléphone
-  const k=today(),rows=players.filter(p=>p.defi&&p.defi.date===k&&p.defi.best).sort((a,b)=>a.defi.best-b.defi.best);
+  const pn=cleanName(ls.get('stroop-defi-name'))||defiName();if(pn){dlbOpen();dlbPublish(pn,t,errs)}
+  const k=today();
   const share=`Défi Stroop du ${dayLabel(k)} : ${fmt(d.best)} ⏱️ (${d.errs} erreur${d.errs>1?'s':''}). Fais mieux que moi !`;
-  defiShareText=share;
+  defiShareText=share;setTimeout(dlbRender,0);
   stage.innerHTML=`<p class="res">${m?esc(m.name)+'<br>':''}<b>${fmt(t)}</b>pour 20 mots</p><p class="stats">${errs} erreur${errs>1?'s':''} (+${errs*2} s)${skips?` · ${skips} passé${skips>1?'s':''} (+${skips*5} s)`:''}<br>${rec&&!first?'<b>Nouveau meilleur temps du jour !</b>':first?'Premier essai du jour.':`Ton meilleur temps reste ${fmt(d.best)}.`}</p>`
-    +(rows.length>1?`<ol class="rank">${rows.map((p,i)=>`<li${p.id===curId?' class="me"':''}><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${fmt(p.defi.best)}</span></li>`).join('')}</ol>`:'')
-    +`<p class="row2" style="justify-content:center"><button class="cta sm" id="defiShare">Partager mon temps</button></p><p class="row2" style="justify-content:center"><button class="mini" id="defiGo">Réessayer</button><button class="mini" id="defiBack">Retour</button></p><p class="lbl" id="defiMsg"></p>`;
+    +`<div id="dlb" class="dlb"></div><p class="row2" style="justify-content:center"><button class="cta sm" id="defiShare">Partager mon temps</button></p><p class="row2" style="justify-content:center"><button class="mini" id="defiGo">Réessayer</button><button class="mini" id="defiBack">Retour</button></p><p class="lbl" id="defiMsg"></p>`;
 }
 let defiShareText='';
 function defiShare(){
@@ -603,7 +755,7 @@ function measList(pal){
 }
 function measStart(){
   if(phase!=='idle'||party||mode!=='local')return;
-  cfgSave={...cfg};Object.assign(cfg,{lvl:'normal',inv:false,sd:false});
+  cfgSave={...cfg};Object.assign(cfg,{lvl:'normal',inv:false,sd:false,kind:'couleurs',focus:false});
   meas={list:measList(palOf('facile',cfg.dalto)),i:0,rt:{cong:[],neutre:[],incong:[]},err:{cong:0,neutre:0,incong:0}};
   resetRound();$('timeLbl').textContent='Mot';$('time').textContent='0/'+meas.list.length;$('bar').style.width='0%';
   $('right').scrollIntoView({behavior:'smooth',block:'center'});
@@ -735,11 +887,13 @@ function partyEnd(){
 // une soirée interrompue (page rechargée) peut reprendre
 if(party&&mode==='local'){stage.innerHTML=`<p class="res">Soirée en cours</p><p class="msg">Tour ${party.i+1} sur ${party.order.length}. C'est au tour de <b>${esc(pname(party.order[party.i].id))}</b>.</p><p style="margin:14px 0 0"><button class="cta sm" data-p2="reopen">Reprendre la soirée</button></p><p><button class="mini" data-p2="end">Voir le classement et arrêter</button></p>`}
 renderParty();renderLearn();$('measBtn').addEventListener('click',measStart);
-if(!party&&new URLSearchParams(location.search).has('defi'))defiIntro();
+if(!party&&new URLSearchParams(location.search).has('defi'))setTimeout(defiIntro,0);
 
+stage.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='defiName')defiStart()});
 stage.addEventListener('click',e=>{
   const p2=e.target.closest('[data-p2]');if(p2)return partyAct(p2.dataset.p2);
   const a=e.target.closest('[data-a]');if(a)return onlineAct(a.dataset.a);
+  const aw=e.target.closest('[data-addw]');if(aw)return addWord(aw.dataset.addw);
   const id=e.target.id;
   if(id==='go'){if(mode==='online')onlineStage();else if(!party)start()}
   else if(id==='defiBtn')defiIntro();else if(id==='defiGo')defiStart();else if(id==='defiShare')defiShare();
@@ -801,7 +955,7 @@ function connect(code,asHost,nm){
   if(asHost){
     let saved=null;try{saved=JSON.parse(ls.get('stroop-host-'+code)||'null')}catch(e){}
     hostSt=saved&&saved.host===myId?saved:{v:1,host:myId,phase:'lobby',seed:0,round:0,players:[],kicked:[]};
-    Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv});
+    Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv,kind:cfg.kind});if(!hostSt.game)hostSt.game='chrono';
     if(hostSt.phase==='play')hostSt.phase='results';
     let me1=hostSt.players.find(p=>p.id===myId);
     if(!me1)hostSt.players.unshift(me1={id:myId,name,st:'wait',score:0,errs:0});
@@ -870,19 +1024,35 @@ function onUp(m){
   }else if(!p)return;
   else if(m.t==='ready'){if(S.phase==='lobby')p.st=m.on?'ready':'wait'}
   else if(m.t==='sc'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs);p.n=int(m.n)}}
-  else if(m.t==='fin'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs);p.st='fin';p.ab=!!m.ab}}
+  else if(m.t==='fin'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs);p.st='fin';p.ab=!!m.ab;
+    // duel : le premier à 20 gagne, la manche s'arrête pour tout le monde
+    if(S.game==='duel'&&m.win&&p.score>=DUEL_N&&!S.winner&&S.phase==='play'){S.winner={id:p.id,t:Math.max(0,+m.time||0)};for(const q of S.players)if(q.st==='play')q.st='fin'}}}
   else if(m.t==='bye'){if(m.quit&&p.id!==myId)S.players=S.players.filter(x=>x!==p);else p.away=true}
   checkEnd();
   publishState(m.t==='fin'||m.t==='hello'||m.t==='bye');
 }
 function hostLaunch(){
-  const S=hostSt;S.round++;S.seed=Math.random()*2**31|0;S.phase='play';
-  Object.assign(S,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv});
+  const S=hostSt;S.round++;S.seed=Math.random()*2**31|0;S.phase='play';S.winner=null;
+  if(S.game==='t3'||S.game==='t5'){const n=+S.game.slice(1);if(!S.tour||S.tour.n!==n||S.tour.done>=S.tour.n)S.tour={n,done:0,tot:{},last:0}}else S.tour=null;
+  Object.assign(S,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv,kind:cfg.kind});
   for(const p of S.players){p.st=(p.id===myId||p.st==='ready')&&!p.away?'play':'wait';p.score=0;p.errs=0;p.n=0;p.ab=false}
-  clearTimeout(roundT);roundT=setTimeout(()=>{for(const p of S.players)if(p.st==='play')p.st='fin';checkEnd();publishState(true)},((S.sd?300:S.dur)+12)*1000);
+  clearTimeout(roundT);roundT=setTimeout(()=>{for(const p of S.players)if(p.st==='play')p.st='fin';checkEnd();publishState(true)},((S.sd||S.game==='duel'?300:S.dur)+12)*1000);
   publishState(true);
 }
-function checkEnd(){const S=hostSt;if(S.phase==='play'&&!S.players.some(p=>p.st==='play'&&!p.away)){S.phase='results';clearTimeout(roundT)}}
+function checkEnd(){const S=hostSt;if(S.phase==='play'&&!S.players.some(p=>p.st==='play'&&!p.away)){S.phase='results';clearTimeout(roundT);tally(S)}}
+// tournoi : on additionne les points de chaque manche
+function tally(S){
+  if(!S.tour||S.tour.last===S.round)return;S.tour.last=S.round;S.tour.done++;
+  for(const p of S.players)if(p.st==='fin'){const t=S.tour.tot[p.id]||{n:p.name,s:0};t.n=p.name;t.s+=p.score;S.tour.tot[p.id]=t}
+}
+function hostGame(g){
+  const S=hostSt;if(!S||!['chrono','t3','t5','duel'].includes(g))return;
+  if(S.phase==='play')return;
+  if(S.tour&&S.tour.done>0&&S.tour.done<S.tour.n&&g!==S.game){ohint('Un tournoi est en cours : finis-le avant de changer.',true);return}
+  S.game=g;if(!(g==='t3'||g==='t5'))S.tour=null;else if(S.tour&&S.tour.n!==+g.slice(1))S.tour=null;publishState(true);
+}
+const GAMES={chrono:'Une manche',t3:'Tournoi · 3 manches',t5:'Tournoi · 5 manches',duel:'Duel · premier à 20'};
+const tourRank=S=>Object.entries(S.tour.tot).map(([id,t])=>({id,n:t.n,s:t.s})).sort((a,b)=>b.s-a.s);
 function hostAgain(){const S=hostSt;S.phase='lobby';for(const p of S.players){p.st='wait'}publishState(true)}
 function hostKick(id){const S=hostSt;if(id===myId)return;S.players=S.players.filter(p=>p.id!==id);S.kicked.push(id);checkEnd();publishState(true)}
 
@@ -897,8 +1067,9 @@ function onState(S){
   const meP=S.players.find(p=>p.id===myId);
   if(!room.host&&!meP&&Date.now()-lastHello>3000){lastHello=Date.now();send({t:'hello',name:room.name})}
   if(!room.host&&(phase==='idle'||phase==='ready')&&[30,60,90].includes(+S.dur)&&LV[S.lvl]){
-    const c={dur:+S.dur,lvl:S.lvl,dalto:S.dalto===true?'rv':(S.dalto in DT?S.dalto:''),sd:!!S.sd,inv:!!S.inv};
-    if(c.dur!==cfg.dur||c.lvl!==cfg.lvl||c.dalto!==cfg.dalto||c.sd!==cfg.sd||c.inv!==cfg.inv){Object.assign(cfg,c);applyCfg(true)}}
+    const c={dur:+S.dur,lvl:S.lvl,dalto:S.dalto===true?'rv':(S.dalto in DT?S.dalto:''),sd:!!S.sd,inv:!!S.inv,kind:KINDS[S.kind]?S.kind:'couleurs'};
+    if(c.dur!==cfg.dur||c.lvl!==cfg.lvl||c.dalto!==cfg.dalto||c.sd!==cfg.sd||c.inv!==cfg.inv||c.kind!==cfg.kind){Object.assign(cfg,c);applyCfg(true)}}
+  if(S.phase!=='play'&&S.round===room.myRound&&(phase==='running'||phase==='countdown')){room.st=S;end('done')}
   if(S.phase==='play'&&S.round>room.myRound){room.myRound=S.round;if(phase==='ready'&&meP&&meP.st==='play')beginRound(S.seed)}
   if(phase==='ready'&&meP&&meP.st==='wait'&&S.phase==='lobby'&&!room.host)send({t:'ready',on:true});
   renderOnline();
@@ -915,8 +1086,8 @@ function onlineAct(a){
   else if(a==='watchnext'){const pl=room&&room.st?room.st.players.filter(p=>p.st==='play'||p.st==='fin'):[];const i=pl.findIndex(p=>p.id===watchId);watchId=pl.length?pl[(i+1)%pl.length].id:null;onlineStage()}
 }
 
-const stLabel=(p,S)=>p.away?['away','déconnecté']:p.st==='ready'?['ready','prêt']:p.st==='play'?['play',`joue · ${p.score}`]:p.st==='fin'?['',`${p.score} pt${p.score>1?'s':''}${p.ab?' · abandon':''}`]:['',S.phase==='lobby'?'pas prêt':'regarde'];
-const ranked=S=>[...S.players].filter(p=>p.st==='fin'||p.st==='play').sort((a,b)=>b.score-a.score||a.errs-b.errs);
+const stLabel=(p,S)=>p.away?['away','déconnecté']:p.st==='ready'?['ready','prêt']:p.st==='play'?['play',S.game==='duel'?`joue · ${p.score}/${DUEL_N}`:`joue · ${p.score}`]:p.st==='fin'?['',S.game==='duel'?`${p.score}/${DUEL_N}${S.winner&&S.winner.id===p.id?' · gagne':''}`:`${p.score} pt${p.score>1?'s':''}${p.ab?' · abandon':''}`]:['',S.phase==='lobby'?'pas prêt':'regarde'];
+const ranked=S=>[...S.players].filter(p=>p.st==='fin'||p.st==='play').sort((a,b)=>(S.winner?(b.id===S.winner.id)-(a.id===S.winner.id):0)||b.score-a.score||a.errs-b.errs);
 
 // écran de droite quand on ne joue pas
 function onlineStage(){
@@ -931,9 +1102,16 @@ function onlineStage(){
   const meP=S.players.find(p=>p.id===myId);
   const lostMsg=room.lastEnd==='lost'?`<p class="msg err">${why.lost}</p>`:'';
   if(S.phase==='results'){
-    const r=ranked(S);
-    stage.innerHTML=`<p class="res" style="margin-bottom:10px">Résultats</p><ol class="rank">${r.map((p,i)=>`<li class="${p.id===myId?'me':''}"><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${p.score}</span></li>`).join('')||'<li>Personne n\'a joué.</li>'}</ol>${meP&&meP.st==='fin'&&room.lastStats?room.lastStats:''}`
-      +(room.host?btn('again','Nouvelle manche','sm'):`<p class="msg">L'hôte peut lancer une nouvelle manche.</p>`);return}
+    const r=ranked(S),duel=S.game==='duel',T=S.tour,over=T&&T.done>=T.n;
+    const wn=duel&&S.winner?S.players.find(p=>p.id===S.winner.id):null;
+    let head=`<p class="res" style="margin-bottom:10px">Résultats</p>`;
+    if(duel)head=wn?`<p class="res" style="margin-bottom:10px">🏆 ${esc(wn.name)}${wn.id===myId?' (toi)':''} gagne le duel<br><span class="lbl">en ${fmt(S.winner.t)}</span></p>`:`<p class="res">Personne n'est arrivé à ${DUEL_N}</p>`;
+    if(T)head=`<p class="lbl" style="margin:0">Tournoi · manche ${T.done} sur ${T.n}</p>`+head;
+    const list=`<ol class="rank">${r.map((p,i)=>`<li class="${p.id===myId?'me':''}"><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${duel?p.score+'/'+DUEL_N:p.score}</span></li>`).join('')||'<li>Personne n\'a joué.</li>'}</ol>`;
+    let tour='';
+    if(T){const tr=tourRank(S);tour=(over&&tr[0]?`<p class="res" style="margin:4px 0 8px">🏆 ${esc(tr[0].n)} gagne le tournoi !</p>`:`<p class="lbl" style="margin:0 0 4px">Total du tournoi</p>`)+`<ol class="rank tot">${tr.map((t,i)=>`<li class="${t.id===myId?'me':''}"><span>${i+1}.</span><span class="n">${esc(t.n)}</span><span class="p">${t.s}</span></li>`).join('')}</ol>`}
+    stage.innerHTML=head+(T&&over?tour+'<p class="lbl" style="margin:0 0 4px">Dernière manche</p>'+list:list+tour)+(meP&&meP.st==='fin'&&room.lastStats?room.lastStats:'')
+      +(room.host?btn('again',T&&!over?'Manche suivante':T?'Nouveau tournoi':'Nouvelle manche','sm'):`<p class="msg">${T&&!over?'L\'hôte va lancer la manche suivante.':'L\'hôte peut lancer une nouvelle manche.'}</p>`);return}
   if(S.phase==='play'){
     if(meP&&meP.st==='fin'){stage.innerHTML=`<p class="res"><b>${meP.score}</b>point${meP.score>1?'s':''}</p>${room.lastStats||''}${lostMsg}<p class="msg">On attend que les autres finissent…</p>`;return}
     // pas dans la manche : on regarde l'écran d'un joueur
@@ -941,13 +1119,14 @@ function onlineStage(){
     if(!pl.some(p=>p.id===watchId))watchId=pl[0]?pl[0].id:null;
     const w=pl.find(p=>p.id===watchId);
     const c=w&&w.st==='play'&&w.n>0?seqAt(S.seed,w.n-1,S):null;
-    stage.innerHTML=w?`<p class="lbl" style="margin:0">Tu regardes</p><p class="res" style="margin:0 0 10px">${esc(w.name)} · ${w.score} pt${w.score>1?'s':''}</p>${w.st==='fin'?'<p class="msg">A terminé sa manche.</p>':c?wordHTML(c.w,c.ink,false,S.inv?c.inv:undefined):'<p class="msg">Ça commence…</p>'}${pl.length>1?'<p style="margin:12px 0 0"><button class="mini" data-a="watchnext">Regarder quelqu\'un d\'autre</button></p>':''}<p class="msg">Tu joueras la prochaine manche.</p>`
+    stage.innerHTML=w?`<p class="lbl" style="margin:0">Tu regardes</p><p class="res" style="margin:0 0 10px">${esc(w.name)} · ${w.score} pt${w.score>1?'s':''}</p>${w.st==='fin'?'<p class="msg">A terminé sa manche.</p>':c?wordHTML(c.w,c.ink,false,S.inv?c.inv:undefined,KINDS[S.kind]?S.kind:'couleurs'):'<p class="msg">Ça commence…</p>'}${pl.length>1?'<p style="margin:12px 0 0"><button class="mini" data-a="watchnext">Regarder quelqu\'un d\'autre</button></p>':''}<p class="msg">Tu joueras la prochaine manche.</p>`
       :`<p class="res">Manche en cours</p><p class="msg">Tu joueras la prochaine manche.</p>`;return}
   const nReady=S.players.filter(p=>p.st==='ready'&&p.id!==myId).length,nOthers=S.players.length-1;
   if(room.host&&room.qrBig){stage.innerHTML=`<p class="res" style="margin-bottom:8px">Scanne pour rejoindre</p><div class="qr big">${qrSvg()||'…'}</div><p class="code" style="margin:6px 0 0">${esc(room.code)}</p><p style="margin:10px 0 0"><button class="mini" data-a="qrback">Retour</button></p>`;return}
-  if(room.host)stage.innerHTML=`${lostMsg}<p class="res">${nOthers?`${nReady} sur ${nOthers} prêt${nReady>1?'s':''}`:'Invite tes amis'}</p><p class="msg">${nOthers?'Lance quand tout le monde est prêt. Ceux qui ne le sont pas regarderont.':'Envoie le lien en dessous. Tu peux aussi lancer seul.'}</p>`+btn('launch','Lancer la partie');
-  else if(phase==='ready')stage.innerHTML=`<div class="word" style="color:#18a058;font-size:64px">Prêt</div><p class="msg">Ton micro est ouvert. L'hôte va lancer la partie, regarde l'écran.</p><p style="margin:12px 0 0"><button class="mini" data-a="unready">Je ne suis plus prêt</button></p>`;
-  else stage.innerHTML=`${lostMsg}<p class="res">Salut ${esc(room.name)} !</p><p class="msg">Touche « Je suis prêt » : ça ouvre ton micro. La partie démarre quand l'hôte la lance.</p>`+btn('ready','Je suis prêt');
+  const gameLine=S.tour&&S.tour.done>0&&S.tour.done<S.tour.n?`<p class="lbl" style="margin:0">Tournoi · manche ${S.tour.done+1} sur ${S.tour.n}</p>`:`<p class="lbl" style="margin:0">${GAMES[S.game]||GAMES.chrono}</p>`;
+  if(room.host)stage.innerHTML=`${lostMsg}${gameLine}<p class="res">${nOthers?`${nReady} sur ${nOthers} prêt${nReady>1?'s':''}`:'Invite tes amis'}</p><p class="msg">${nOthers?'Lance quand tout le monde est prêt. Ceux qui ne le sont pas regarderont.':'Envoie le lien en dessous. Tu peux aussi lancer seul.'}</p>`+btn('launch','Lancer la partie');
+ else if(phase==='ready')stage.innerHTML=gameLine+`<div class="word" style="color:#18a058;font-size:64px">Prêt</div><p class="msg">Ton micro est ouvert. L'hôte va lancer la partie, regarde l'écran.</p><p style="margin:12px 0 0"><button class="mini" data-a="unready">Je ne suis plus prêt</button></p>`;
+  else stage.innerHTML=`${lostMsg}${gameLine}<p class="res">Salut ${esc(room.name)} !</p><p class="msg">Touche « Je suis prêt » : ça ouvre ton micro. La partie démarre quand l'hôte la lance.</p>`+btn('ready','Je suis prêt');
 }
 
 // panneau sous la console
@@ -969,12 +1148,18 @@ function renderOnline(){
     h+=`<div class="inv"><input readonly id="olink" value="${esc(link)}" aria-label="Lien d'invitation"><button class="btn" data-o="share">Envoyer l'invitation</button><button class="mini" data-o="copy">Copier</button></div>`;
     const q=qrSvg();h+=`<div class="qrrow"><div class="qr" aria-label="QR code du lien d'invitation">${q||'<span class="lbl">QR code…</span>'}</div><p class="hint" style="margin:0">Dans la même pièce ? Les autres scannent ce QR code avec l'appareil photo de leur téléphone.<br><button class="mini" data-o="qrbig" style="margin-top:6px">Afficher en grand</button></p></div>`;
   }
+  if(S&&!room.ended){
+    h+=`<p class="lbl2" style="margin-top:10px">Type de partie</p>`+(room.host&&S.phase!=='play'?`<div class="chips">${Object.entries(GAMES).map(([g,t])=>`<button class="chip" data-o="game" data-g="${g}" aria-pressed="${(S.game||'chrono')===g}">${t}</button>`).join('')}</div>`:`<p style="margin:0;font-weight:700">${GAMES[S.game]||GAMES.chrono}</p>`);
+    if(S.game==='duel')h+=`<p class="hint" style="margin-top:4px">Le premier à ${DUEL_N} bonnes réponses gagne. Une erreur fait reculer d'une bonne réponse. À deux, c'est un duel ; à plus, une course.</p>`;
+    else if(S.tour)h+=`<p class="hint" style="margin-top:4px">Tournoi : ${S.tour.done} manche${S.tour.done>1?'s':''} jouée${S.tour.done>1?'s':''} sur ${S.tour.n}. Les points s'additionnent.</p>`;
+    else if(S.game==='t3'||S.game==='t5')h+=`<p class="hint" style="margin-top:4px">Les points de chaque manche s'additionnent. Le meilleur total gagne.</p>`;
+  }
   if(room.gone)h+=`<p class="hint err">L'hôte s'est déconnecté. On attend son retour…</p>`;
   h+=`<p class="hint" id="ohint">${room.host?'Envoie le lien à tes amis : ils arrivent ici en l\'ouvrant.':'C\'est l\'hôte qui choisit la durée et lance la partie.'}</p>`;
   if(S){
     const list=S.phase==='lobby'?S.players:[...ranked(S),...S.players.filter(p=>p.st!=='fin'&&p.st!=='play')];
     h+=`<ol class="list">${list.map(p=>{const [c,t]=stLabel(p,S);return `<li class="pr${p.id===myId?' me':''}"><span class="rk">${p.id===S.host?'★':''}</span><span><span class="nm">${esc(p.name)}${p.id===myId?' (toi)':''}</span><span class="sc">${p.id===S.host?'hôte':'invité'}</span></span><span class="acts"><span class="st ${c}">${esc(t)}</span>${room.host&&p.id!==myId&&S.phase!=='play'?`<button class="mini" data-o="kick" data-id="${esc(p.id)}">Retirer</button>`:''}</span></li>`}).join('')}</ol>`;
-    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.sd?'mort subite':S.dur+' s par manche'} · ${(LV[S.lvl]||'Normal').toLowerCase()}${S.dalto?' · '+(DT[S.dalto===true?'rv':S.dalto]||''):''}${S.inv?' · inversé':''}</p>`;
+    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.kind&&S.kind!=='couleurs'?(KINDS[S.kind]||'').toLowerCase()+' · ':''}${S.game==='duel'?'duel':S.sd?'mort subite':S.dur+' s par manche'} · ${(LV[S.lvl]||'Normal').toLowerCase()}${S.dalto&&(!S.kind||S.kind==='couleurs')?' · '+(DT[S.dalto===true?'rv':S.dalto]||''):''}${S.inv?' · inversé':''}</p>`;
   }
   h+=`<button class="lnk" data-o="quit">${room.host?'Fermer la partie':'Quitter la partie'}</button>`;
   B.innerHTML=h;
@@ -986,6 +1171,7 @@ $('onlBody').addEventListener('click',e=>{
   else if(o==='resume')connect(inviteCode,true);
   else if(o==='quit')quit();
   else if(o==='kick')hostKick(b.dataset.id);
+  else if(o==='game'&&room&&room.host)hostGame(b.dataset.g);
   else if(o==='qrbig'){if(room){room.qrBig=true;onlineStage();$('right').scrollIntoView({behavior:'smooth',block:'center'})}}
   else if(o==='copy'||o==='share'){
     const link=linkOf(room.code),copy=()=>navigator.clipboard.writeText(link).then(()=>ohint('Lien copié. Colle-le dans un message.')).catch(()=>{const i=$('olink');i.select();ohint('Sélectionne le lien et copie-le.')});
@@ -1075,6 +1261,14 @@ function useSpeech(SR){
   else if(!window.isSecureContext)mic.blocked='insecure';
   micReady=true;micText(mic.blocked==='local'?"bloqué, mets la page en ligne pour jouer sur téléphone":mic.blocked?"bloqué, la page doit être en https":idleText);
 }
+
+// ---------- app installable ----------
+let instEv=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!standalone())$('instBox').hidden=false});
+window.addEventListener('appinstalled',()=>{instEv=null;$('instMsg').textContent='Installé ! Tu le trouves sur ton écran d\'accueil.';$('install').hidden=true});
+$('install').addEventListener('click',()=>{if(!instEv)return;instEv.prompt();instEv.userChoice.then(c=>{if(c.outcome==='accepted')$('install').hidden=true;instEv=null}).catch(()=>{})});
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(window.claude&&claude.use){
