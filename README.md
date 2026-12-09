@@ -6,6 +6,8 @@ Un mot de couleur s'affiche dans une autre couleur d'encre. Il faut dire à voix
 
 Exemple : le mot **Bleu** écrit en rouge, il faut dire « rouge ».
 
+On peut jouer **en local**, sur un seul téléphone qu'on se passe, ou **en ligne** : chacun sur son téléphone, dans la même partie, grâce à un lien d'invitation.
+
 ## Comment jouer
 
 1. Choisis la durée : 30, 60 ou 90 secondes.
@@ -14,11 +16,25 @@ Exemple : le mot **Bleu** écrit en rouge, il faut dire « rouge ».
 4. Une bonne réponse affiche ✓ et passe au mot suivant. Une mauvaise couleur affiche ✗ et compte une erreur.
 5. À la fin, ton score s'affiche et ton record est mis à jour si tu l'as battu.
 
-Les quatre couleurs sont **bleu**, **noir**, **jaune** et **rouge**. Le micro accepte aussi « bleue », « noire », « rouges »…
+Il y a 11 couleurs : **bleu**, **noir**, **jaune**, **rouge**, **rose**, **marron**, **gris**, **violet**, **vert**, **orange** et **blanc**. Chaque mot a un fin contour sombre, pour que le blanc et le jaune se voient sur l'écran blanc. Le micro accepte aussi les accords (« bleue », « verte », « blanche »…) et quelques mots qu'il comprend souvent de travers (« verre » pour vert, par exemple).
 
 Le bouton **Arrêter** interrompt la partie à tout moment.
 
-## Joueurs et scores
+## Jouer en ligne avec un lien
+
+1. Touche **En ligne, avec un lien** en haut de la page.
+2. Écris ton pseudo et touche **Créer une partie**. Tu es l'hôte.
+3. Touche **Envoyer l'invitation** pour partager le lien (WhatsApp, SMS…), ou **Copier**.
+4. Tes amis ouvrent le lien dans Chrome, écrivent leur pseudo, touchent **Rejoindre la partie**, puis **Je suis prêt**. Ça ouvre leur micro.
+5. L'hôte choisit la durée et touche **Lancer la partie**. Tout le monde a le même décompte et les mêmes mots, dans le même ordre.
+6. Les scores de chacun s'affichent en direct sous la console, puis le classement à la fin.
+7. L'hôte peut lancer une **Nouvelle manche**, **Retirer** un joueur, ou **Fermer la partie**.
+
+Jusqu'à 12 joueurs par partie. Ceux qui ne sont pas prêts au lancement regardent la manche et jouent la suivante. Si l'hôte quitte la page puis revient sur le lien, il peut **reprendre sa partie**.
+
+Les messages passent par un relais public gratuit (broker.emqx.io), sans compte à créer. Il ne reçoit que les pseudos et les scores, jamais le son. Comme il est public, n'utilise pas ton vrai nom comme pseudo.
+
+## Joueurs et scores (mode local)
 
 Sous la console, la partie **Joueurs** garde les scores de chacun :
 

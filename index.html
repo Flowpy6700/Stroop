@@ -56,6 +56,13 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .best{font-size:14px;color:#3a3f48;display:flex;flex-direction:column}
 .best b{font-size:18px;color:#14161a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<style>
+.modes{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--shell2);margin:0 0 14px}
+.modes button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:700}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.modes button:disabled{opacity:.5;cursor:not-allowed}
+</style>
+<div class="modes" id="modes"><button data-m="local" aria-pressed="true">En local</button><button data-m="online" aria-pressed="false">En ligne, avec un lien</button></div>
 <div class="ds">
 <section class="scr" id="left" aria-label="Écran des scores">
   <div class="row">
@@ -73,7 +80,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 <style>
 #right{align-items:center;justify-content:center;text-align:center;padding:14px}
 .stop{position:absolute;top:8px;left:8px;min-height:40px;padding:0 14px;border:2px solid #8a909b;background:#f2f4f7;color:#14161a;border-radius:4px;font-weight:600;display:none}
-.word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(60px,14vw,120px);line-height:1;font-weight:700;letter-spacing:-.01em}
+.word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(48px,12vw,104px);line-height:1;font-weight:700;letter-spacing:-.01em;-webkit-text-stroke:2px #14161a;paint-order:stroke fill;overflow-wrap:anywhere}
 .mark{height:70px;font-size:64px;line-height:70px;font-weight:800;opacity:0;transition:opacity .15s}
 .mark.on{opacity:1}
 .cta{min-height:56px;padding:0 34px;border:3px solid #14161a;background:#fff;color:#14161a;font-size:26px;font-weight:800;border-radius:6px;box-shadow:4px 4px 0 #14161a}
@@ -122,20 +129,42 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .empty{color:var(--muted);font-size:15px;margin:4px 0}
 @media(max-width:480px){.pr{grid-template-columns:auto minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start;padding-left:40px}}
 </style>
-<section class="pl" aria-label="Joueurs">
+<section class="pl" id="pl" aria-label="Joueurs">
   <div class="plh"><h2>Joueurs</h2><button class="lnk" id="resetAll" type="button">Remettre tous les scores à zéro</button></div>
   <form class="addf" id="addF"><input id="nick" maxlength="20" placeholder="Pseudo du joueur" autocomplete="off" aria-label="Pseudo du nouveau joueur"><button class="btn">Ajouter</button></form>
   <p class="hint" id="hint">Touche un joueur pour que ce soit son tour. Le classement suit la durée choisie.</p>
   <ol class="list" id="list"></ol>
 </section>
-<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les quatre couleurs : bleu, noir, jaune, rouge.</p>
+<style>
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.code{font-size:30px;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.inv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.inv input{flex:1 1 220px;min-height:48px;font:inherit;font-size:14px;padding:0 12px;border:2px solid light-dark(#c9ced6,#4a505b);border-radius:10px;background:var(--bg);color:var(--muted)}
+.net{font-size:14px;font-weight:600;color:var(--muted)}
+.net.ok{color:var(--ok)}.net.bad{color:var(--bad)}
+.st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:light-dark(#e6e8ec,#3a3f48);color:var(--ink);white-space:nowrap}
+.st.ready{background:#18a05822;color:var(--ok)}.st.play{background:#1f4fe022;color:#1f4fe0}.st.away{color:var(--bad)}
+.rank{list-style:none;margin:0 0 16px;padding:0;text-align:left;min-width:min(260px,100%)}
+.rank li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid #e6e8ec;font-size:17px}
+.rank li.me{font-weight:800}
+.rank .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .p{font-variant-numeric:tabular-nums;font-weight:800}
+.sm{font-size:18px;min-height:48px;padding:0 20px;margin-top:10px}
+</style>
+<section class="pl" id="onl" hidden aria-label="Partie en ligne">
+  <div class="plh"><h2>Partie en ligne</h2><span class="net" id="net"></span></div>
+  <div id="onlBody"></div>
+</section>
+<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les 11 couleurs : bleu, noir, jaune, rouge, rose, marron, gris, violet, vert, orange, blanc.</p>
 </div>
 
 <script>
 {
-const C=[{n:'bleu',c:'#1f4fe0'},{n:'noir',c:'#111214'},{n:'jaune',c:'#f2cf00'},{n:'rouge',c:'#e3161b'}];
+const C=[{n:'bleu',c:'#1f4fe0'},{n:'noir',c:'#111214'},{n:'jaune',c:'#f2cf00'},{n:'rouge',c:'#e3161b'},{n:'rose',c:'#ff6eb4'},{n:'marron',c:'#7a4419'},{n:'gris',c:'#8c9099'},{n:'violet',c:'#7b2fd6'},{n:'vert',c:'#1d9a3c'},{n:'orange',c:'#ff7f0a'},{n:'blanc',c:'#ffffff'}];
 const $=id=>document.getElementById(id);
-const stage=$('stage'),stopB=$('stop');
+const stage=$('stage'),stopB=$('stop'),introHTML=stage.innerHTML;
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let rnd=Math.random,mode='local',room=null;
 let dur=30,phase='idle',tEnd=0,score=0,errs=0,cur=null,raf=0,mic=null,micReady=false,consumed=0;
 // phase: idle | waiting (micro en cours d'ouverture) | countdown | running
 
@@ -151,6 +180,7 @@ const bestOf=(x,d)=>+(x.best&&x.best[d])||0;
 let armed=null,armT=0;
 function hint(t,bad){$('hint').textContent=t;$('hint').classList.toggle('err',!!bad)}
 function showBest(){
+  if(mode==='online'){$('who').textContent=room?room.name:'En ligne';$('best').textContent=room?'Partie '+room.code:'pas encore dans une partie';return}
   const m=me();$('who').textContent=m?m.name:'Invité';
   const b=m?bestOf(m,dur):0;
   $('best').textContent=!m?'score non enregistré':b?`Record (${dur} s) : ${b}`:`Pas encore de record en ${dur} s`;
@@ -194,7 +224,9 @@ $('resetAll').addEventListener('click',()=>{
 });
 render();
 
-$('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||phase!=='idle')return;dur=+b.dataset.d;
+$('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||phase!=='idle')return;
+  if(mode==='online'&&room){if(!room.host)return ohint("C'est l'hôte qui choisit la durée.",true);if(hostSt.phase!=='lobby')return;hostSt.dur=+b.dataset.d;publishState(true)}
+  dur=+b.dataset.d;
   for(const c of $('durs').children)c.setAttribute('aria-pressed',c===b);$('time').textContent=dur;render()});
 
 function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList.toggle('on',!!on)}
@@ -205,7 +237,14 @@ function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':''}
 const SAY={bleu:'bleu',bleue:'bleu',bleus:'bleu',bleues:'bleu',blue:'bleu',bleuh:'bleu',
   noir:'noir',noire:'noir',noirs:'noir',noires:'noir',
   jaune:'jaune',jaunes:'jaune',jeaune:'jaune',
-  rouge:'rouge',rouges:'rouge',rouj:'rouge',rouje:'rouge',ruge:'rouge',rougeur:'rouge',rooj:'rouge',bouge:'rouge',rouche:'rouge'};
+  rouge:'rouge',rouges:'rouge',rouj:'rouge',rouje:'rouge',ruge:'rouge',rougeur:'rouge',rooj:'rouge',bouge:'rouge',rouche:'rouge',
+  rose:'rose',roses:'rose',roze:'rose',
+  marron:'marron',marrons:'marron',maron:'marron',marons:'marron',
+  gris:'gris',grise:'gris',grises:'gris',gri:'gris',grit:'gris',
+  violet:'violet',violette:'violet',violets:'violet',violettes:'violet',viollet:'violet',
+  vert:'vert',verte:'vert',verts:'vert',vertes:'vert',ver:'vert',vers:'vert',verre:'vert',verres:'vert',vair:'vert',
+  orange:'orange',oranges:'orange',orang:'orange',
+  blanc:'blanc',blanche:'blanc',blancs:'blanc',blanches:'blanc',blan:'blanc',blancheur:'blanc'};
 function colorsIn(t){return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/)
   .map(w=>SAY[w]||null).filter(Boolean)}
 // texte d'une phrase en cours (partiel) ou terminée (final) : ne traite que les nouvelles couleurs
@@ -218,7 +257,7 @@ function handle(text,final){
 
 function pick(){
   let w,k;
-  do{w=C[Math.random()*4|0];k=C[Math.random()*4|0]}while(w===k||(cur&&(w.n===cur.w||k.n===cur.ink)));
+  do{w=C[rnd()*C.length|0];k=C[rnd()*C.length|0]}while(w===k||(cur&&(w.n===cur.w||k.n===cur.ink)));
   cur={w:w.n,ink:k.n};
   stage.innerHTML=`<div class="word" style="color:${k.c}">${w.n[0].toUpperCase()+w.n.slice(1)}</div><div class="mark" id="mark"></div>`;
 }
@@ -230,6 +269,7 @@ function answer(n){
   if(phase!=='running'||!cur)return;
   if(n===cur.ink){score++;$('score').textContent=score;pick();flash(true)}
   else{errs++;$('err').textContent=errs;flash(false)}
+  if(mode==='online'&&room)send({t:'sc',score,errs});
 }
 
 function tick(){
@@ -237,12 +277,11 @@ function tick(){
   $('time').textContent=Math.ceil(left/1000);
   $('bar').style.width=(left/(dur*1000)*100)+'%';
   if(left<=0)return end('done');
-  raf=requestAnimationFrame(tick);
 }
 
 function countdown(n){
   if(phase!=='countdown')return;
-  if(n===0){phase='running';tEnd=performance.now()+dur*1000;pick();raf=requestAnimationFrame(tick);return}
+  if(n===0){phase='running';tEnd=performance.now()+dur*1000;pick();clearInterval(raf);raf=setInterval(tick,100);tick();return}
   stage.innerHTML=`<div class="word" style="color:#14161a">${n}</div><p class="msg">Prépare-toi à parler…</p>`;
   setTimeout(()=>countdown(n-1),800);
 }
@@ -264,20 +303,28 @@ function showError(code){
   stage.innerHTML=`<p class="res">Pas de micro</p><p class="msg err">${why[code]||"Le micro n'a pas pu démarrer. Réessaie."}</p><p style="margin:18px 0 0"><button class="cta" id="go">Réessayer</button></p>`;
 }
 
-function start(){
+function resetRound(){score=0;errs=0;cur=null;consumed=0;$('score').textContent=0;$('err').textContent=0;$('bar').style.width='100%';$('time').textContent=dur}
+// ouvre le micro (directement depuis un clic), puis okFn quand il écoute
+function openMic(okFn){
   if(!mic){showError(micReady?'unavailable':'loading');return}
   if(mic.blocked){showError(mic.blocked);return}
-  score=0;errs=0;cur=null;consumed=0;$('score').textContent=0;$('err').textContent=0;$('bar').style.width='100%';$('time').textContent=dur;heard('');
-  phase='waiting';stopB.style.display='block';
+  heard('');phase='waiting';stopB.style.display='block';
   stage.innerHTML=`<div class="word" style="color:#14161a;font-size:72px">🎙</div><p class="msg">Ouverture du micro… Autorise-le si on te le demande.</p>`;
-  // appelé directement depuis le clic, sans rien attendre avant
-  mic.start().then(()=>{if(phase==='waiting'){phase='countdown';countdown(3)}})
-    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';const c=e&&e.code;if(c==='stopped')return;showError(c)});
+  mic.start().then(()=>{if(phase==='waiting')okFn()})
+    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';const c=e&&e.code;if(c==='stopped'){if(mode==='online')onlineStage();return}showError(c)});
 }
+function start(){rnd=Math.random;resetRound();openMic(()=>{phase='countdown';countdown(3)})}
+function beginRound(seed,d){if(room)room.lastEnd=null;dur=d;rnd=rng(seed);resetRound();heard('');phase='countdown';stopB.style.display='block';countdown(3)}
 
 function end(how){
-  const was=phase;phase='idle';cancelAnimationFrame(raf);stopB.style.display='none';
+  const was=phase;phase='idle';clearInterval(raf);stopB.style.display='none';
   if(mic)mic.stop();
+  if(mode==='online'){
+    rnd=Math.random;
+    if(room&&(was==='running'||was==='countdown')){if(how==='done'){$('bar').style.width='0%';$('time').textContent=0}send({t:'fin',score,errs,ab:how!=='done'})}
+    else if(room&&was==='ready')send({t:'ready',on:false});
+    if(room)room.lastEnd=how;onlineStage();return;
+  }
   if(how==='lost'&&was!=='running'){showError('lost');return}
   let rec='';
   if(how==='done'){$('bar').style.width='0%';$('time').textContent=0}
@@ -289,10 +336,235 @@ function end(how){
   stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res">${m?esc(m.name)+'<br>':''}<b>${score}</b>bonne${score>1?'s':''} réponse${score>1?'s':''}${how==='done'?` en ${dur} s`:''}<br><span style="color:#e3161b">${errs} erreur${errs>1?'s':''}</span></p>`)+rec+`<button class="cta" id="go">Encore</button>`;
 }
 
-stage.addEventListener('click',e=>{if(e.target.id==='go')start()});
+stage.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]');if(a)return onlineAct(a.dataset.a);
+  if(e.target.id==='go'){if(mode==='online')onlineStage();else start()}
+});
+// ---------- partie en ligne : un relais public (MQTT) fait passer les messages ----------
+// L'hôte tient l'état de la partie et le publie ; les invités lui envoient leurs actions.
+const BROKER=window.STROOP_BROKER||'wss://broker.emqx.io:8084/mqtt';
+const LIB=window.STROOP_MQTT_LIB||'https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js';
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let myId=ls.get('stroop-online-id');if(!myId){myId=Math.random().toString(36).slice(2,12);ls.set('stroop-online-id',myId)}
+const inviteCode=((new URLSearchParams(location.search).get('partie')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||null;
+let hostSt=null,pubT=0,lastPub=0,roundT=0,findT=0,lastHello=0,libP=null;
+const cleanName=v=>String(v||'').trim().replace(/\s+/g,' ').slice(0,20);
+const int=v=>Math.max(0,Math.min(999,Math.floor(+v)||0));
+const linkOf=c=>location.origin+location.pathname+'?partie='+c;
+function ohint(t,bad){const h=$('ohint');if(h){h.textContent=t;h.classList.toggle('err',!!bad)}}
+function setNet(t,cls){const n=$('net');n.textContent=t;n.className='net'+(cls?' '+cls:'')}
+
+function loadLib(){
+  if(window.mqtt)return Promise.resolve();
+  if(!libP)libP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=LIB;sc.onload=()=>window.mqtt?res():rej();sc.onerror=()=>{libP=null;rej()};document.head.appendChild(sc)});
+  return libP;
+}
+
+function setMode(m){
+  if(phase!=='idle'||room)return;
+  mode=m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
+  $('pl').hidden=m!=='local';$('onl').hidden=m!=='online';
+  if(m==='local'){stage.innerHTML=introHTML;render()}else{renderOnline();onlineStage();showBest()}
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;
+  if(phase!=='idle'||room){ohint('Quitte la partie en ligne pour changer de mode.',true);return}setMode(b.dataset.m)});
+function lockModes(){for(const b of $('modes').children)b.disabled=!!room&&b.dataset.m!==mode}
+
+function send(m){
+  if(!room)return;m={...m,id:myId};
+  if(room.host)return onUp(m);
+  if(room.client&&room.client.connected)room.client.publish(room.base+'/up',JSON.stringify(m),{qos:1});
+}
+
+function connect(code,asHost){
+  const inp=$('oname'),name=cleanName(inp&&inp.value);
+  if(!name){ohint('Écris ton pseudo.',true);inp&&inp.focus();return}
+  ls.set('stroop-online-name',name);
+  room={code,host:asHost,name,st:null,myRound:0,ended:null,gone:false,base:'stroop-fr-v1/'+code};
+  if(asHost){
+    let saved=null;try{saved=JSON.parse(ls.get('stroop-host-'+code)||'null')}catch(e){}
+    hostSt=saved&&saved.host===myId?saved:{v:1,host:myId,phase:'lobby',dur,seed:0,round:0,players:[],kicked:[]};
+    if(hostSt.phase==='play')hostSt.phase='results';
+    let me1=hostSt.players.find(p=>p.id===myId);
+    if(!me1)hostSt.players.unshift(me1={id:myId,name,st:'wait',score:0,errs:0});
+    me1.name=name;me1.away=false;
+  }
+  if(new URLSearchParams(location.search).get('partie')!==code)history.replaceState(null,'',location.pathname+'?partie='+code);
+  setNet('Connexion…');lockModes();renderOnline();onlineStage();showBest();
+  if(asHost)onState(hostSt);
+  loadLib().then(()=>{
+    if(!room||room.code!==code)return;
+    const b=room.base;
+    const c=window.mqtt.connect(BROKER,{clientId:'stroop_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2000,connectTimeout:10000,keepalive:30,
+      will:asHost?{topic:b+'/host',payload:'gone',qos:0,retain:false}:{topic:b+'/up',payload:JSON.stringify({t:'bye',id:myId}),qos:0,retain:false}});
+    room.client=c;
+    c.on('connect',()=>{
+      setNet('Connecté','ok');
+      c.subscribe(asHost?[b+'/up']:[b+'/state',b+'/host'],{qos:1});
+      if(asHost)publishState(true);
+      else{lastHello=Date.now();send({t:'hello',name:room.name});clearTimeout(findT);findT=setTimeout(()=>{if(room&&!room.st){room.ended='notfound';renderOnline();onlineStage()}},9000)}
+    });
+    c.on('reconnect',()=>setNet('Reconnexion…','bad'));
+    c.on('offline',()=>setNet('Hors ligne, reconnexion…','bad'));
+    c.on('message',(topic,buf)=>{
+      let m=buf.toString();try{m=JSON.parse(m)}catch(e){}
+      if(topic.endsWith('/up'))onUp(m);
+      else if(topic.endsWith('/state'))onState(m);
+      else if(topic.endsWith('/host')&&m==='gone'){room.gone=true;renderOnline()}
+    });
+  }).catch(()=>{setNet('Pas de connexion','bad');ohint("Impossible de charger le mode en ligne. Vérifie ta connexion internet, puis réessaie.",true)});
+}
+
+function quit(){
+  if(!room)return;
+  const r=room;
+  if(phase!=='idle'){const keep=room;end('aborted');room=keep}
+  if(r.host){ls.del('stroop-host-'+r.code);if(r.client&&r.client.connected)r.client.publish(r.base+'/state',JSON.stringify({v:1,closed:true}),{qos:1,retain:true})}
+  else send({t:'bye',quit:true});
+  setTimeout(()=>{try{r.client&&r.client.end(true)}catch(e){}},400);
+  clearTimeout(roundT);clearTimeout(findT);clearTimeout(pubT);pubT=0;
+  room=null;hostSt=null;setNet('');history.replaceState(null,'',location.pathname);
+  lockModes();renderOnline();onlineStage();showBest();
+}
+
+// ----- côté hôte -----
+function publishState(now){
+  if(!room||!room.host)return;
+  onState(hostSt);
+  ls.set('stroop-host-'+room.code,JSON.stringify(hostSt));
+  const go=()=>{clearTimeout(pubT);pubT=0;lastPub=Date.now();if(room&&room.client&&room.client.connected)room.client.publish(room.base+'/state',JSON.stringify(hostSt),{qos:1,retain:true})};
+  // tout de suite, sauf si on vient d'envoyer : alors un peu plus tard (au plus 4 envois par seconde)
+  if(now||Date.now()-lastPub>=250)go();else if(!pubT)pubT=setTimeout(go,250);
+}
+function onUp(m){
+  if(!room||!room.host||!m||typeof m!=='object'||typeof m.id!=='string')return;
+  const S=hostSt;if(S.kicked.includes(m.id))return;
+  let p=S.players.find(x=>x.id===m.id);
+  if(m.t==='hello'){
+    if(!p){
+      if(S.players.length>=12)return;
+      let n=cleanName(m.name)||'Joueur',base=n.slice(0,17),k=2;
+      while(S.players.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=base+' '+(k++);
+      S.players.push(p={id:m.id,name:n,st:'wait',score:0,errs:0});
+    }
+    p.away=false;
+  }else if(!p)return;
+  else if(m.t==='ready'){if(S.phase==='lobby')p.st=m.on?'ready':'wait'}
+  else if(m.t==='sc'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs)}}
+  else if(m.t==='fin'){if(p.st==='play'){p.score=int(m.score);p.errs=int(m.errs);p.st='fin';p.ab=!!m.ab}}
+  else if(m.t==='bye'){if(m.quit&&p.id!==myId)S.players=S.players.filter(x=>x!==p);else p.away=true}
+  checkEnd();
+  publishState(m.t==='fin'||m.t==='hello'||m.t==='bye');
+}
+function hostLaunch(){
+  const S=hostSt;S.round++;S.seed=Math.random()*2**31|0;S.phase='play';
+  for(const p of S.players){p.st=(p.id===myId||p.st==='ready')&&!p.away?'play':'wait';p.score=0;p.errs=0;p.ab=false}
+  clearTimeout(roundT);roundT=setTimeout(()=>{for(const p of S.players)if(p.st==='play')p.st='fin';checkEnd();publishState(true)},(S.dur+12)*1000);
+  publishState(true);
+}
+function checkEnd(){const S=hostSt;if(S.phase==='play'&&!S.players.some(p=>p.st==='play'&&!p.away)){S.phase='results';clearTimeout(roundT)}}
+function hostAgain(){const S=hostSt;S.phase='lobby';for(const p of S.players){p.st='wait'}publishState(true)}
+function hostKick(id){const S=hostSt;if(id===myId)return;S.players=S.players.filter(p=>p.id!==id);S.kicked.push(id);checkEnd();publishState(true)}
+
+// ----- tout le monde : nouvel état de la partie -----
+function onState(S){
+  if(!room)return;
+  clearTimeout(findT);room.gone=false;
+  if(!S||typeof S!=='object'||S.closed){if(!room.host){room.ended=room.st?'closed':'notfound';if(phase!=='idle'){end('aborted')}renderOnline();onlineStage()}return}
+  if(!Array.isArray(S.players))return;
+  if(!room.host&&Array.isArray(S.kicked)&&S.kicked.includes(myId)){room.ended='kicked';if(phase!=='idle')end('aborted');try{room.client.end(true)}catch(e){}renderOnline();onlineStage();return}
+  room.st=S;
+  const meP=S.players.find(p=>p.id===myId);
+  if(!room.host&&!meP&&Date.now()-lastHello>3000){lastHello=Date.now();send({t:'hello',name:room.name})}
+  if(phase==='idle'&&+S.dur!==dur&&[30,60,90].includes(+S.dur)){dur=+S.dur;for(const c of $('durs').children)c.setAttribute('aria-pressed',+c.dataset.d===dur);$('time').textContent=dur}
+  if(S.phase==='play'&&S.round>room.myRound){room.myRound=S.round;if(phase==='ready'&&meP&&meP.st==='play')beginRound(S.seed,+S.dur)}
+  if(phase==='ready'&&meP&&meP.st==='wait'&&S.phase==='lobby'&&!room.host)send({t:'ready',on:true});
+  renderOnline();
+  if(phase==='idle'||phase==='ready')onlineStage();
+}
+
+function onlineAct(a){
+  if(a==='ready')openMic(()=>{phase='ready';stopB.style.display='none';send({t:'ready',on:true});onlineStage()});
+  else if(a==='unready')end('aborted');
+  else if(a==='launch')openMic(()=>{phase='ready';stopB.style.display='none';hostLaunch()});
+  else if(a==='again')hostAgain();
+  else if(a==='leave')quit();
+}
+
+const stLabel=(p,S)=>p.away?['away','déconnecté']:p.st==='ready'?['ready','prêt']:p.st==='play'?['play',`joue · ${p.score}`]:p.st==='fin'?['',`${p.score} pt${p.score>1?'s':''}${p.ab?' · abandon':''}`]:['',S.phase==='lobby'?'pas prêt':'regarde'];
+const ranked=S=>[...S.players].filter(p=>p.st==='fin'||p.st==='play').sort((a,b)=>b.score-a.score||a.errs-b.errs);
+
+// écran de droite quand on ne joue pas
+function onlineStage(){
+  if(mode!=='online'||phase==='countdown'||phase==='running'||phase==='waiting')return;
+  const btn=(a,t,cls='')=>`<p style="margin:14px 0 0"><button class="cta ${cls}" data-a="${a}">${t}</button></p>`;
+  if(!room){stage.innerHTML=`<p class="res">Partie en ligne</p><p class="msg">Crée une partie et envoie le lien à tes amis, ou ouvre le lien qu'on t'a envoyé. Tout se passe juste en dessous.</p>`;return}
+  if(room.ended){
+    const t={closed:"L'hôte a fermé la partie.",notfound:"Cette partie n'existe pas ou n'est plus ouverte. Vérifie le lien, ou crée ta propre partie.",kicked:"L'hôte t'a retiré de la partie."}[room.ended];
+    stage.innerHTML=`<p class="res">Partie terminée</p><p class="msg">${t}</p>`+btn('leave','Retour');return}
+  const S=room.st;
+  if(!S){stage.innerHTML=`<p class="res">Connexion…</p><p class="msg">On rejoint la partie ${esc(room.code)}.</p>`;return}
+  const meP=S.players.find(p=>p.id===myId);
+  const lostMsg=room.lastEnd==='lost'?`<p class="msg err">${why.lost}</p>`:'';
+  if(S.phase==='results'){
+    const r=ranked(S);
+    stage.innerHTML=`<p class="res" style="margin-bottom:10px">Résultats</p><ol class="rank">${r.map((p,i)=>`<li class="${p.id===myId?'me':''}"><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${p.score}</span></li>`).join('')||'<li>Personne n\'a joué.</li>'}</ol>`
+      +(room.host?btn('again','Nouvelle manche','sm'):`<p class="msg">L'hôte peut lancer une nouvelle manche.</p>`);return}
+  if(S.phase==='play'){
+    stage.innerHTML=meP&&meP.st==='fin'?`<p class="res"><b>${meP.score}</b>bonne${meP.score>1?'s':''} réponse${meP.score>1?'s':''}</p>${lostMsg}<p class="msg">Bravo ! On attend que les autres finissent…</p>`
+      :`<p class="res">Manche en cours</p><p class="msg">Tu joueras la prochaine manche. Les scores défilent en dessous.</p>`;return}
+  const nReady=S.players.filter(p=>p.st==='ready'&&p.id!==myId).length,nOthers=S.players.length-1;
+  if(room.host)stage.innerHTML=`${lostMsg}<p class="res">${nOthers?`${nReady} sur ${nOthers} prêt${nReady>1?'s':''}`:'Invite tes amis'}</p><p class="msg">${nOthers?'Lance quand tout le monde est prêt. Ceux qui ne le sont pas regarderont.':'Envoie le lien en dessous. Tu peux aussi lancer seul.'}</p>`+btn('launch','Lancer la partie');
+  else if(phase==='ready')stage.innerHTML=`<div class="word" style="color:#18a058;font-size:64px">Prêt</div><p class="msg">Ton micro est ouvert. L'hôte va lancer la partie, regarde l'écran.</p><p style="margin:12px 0 0"><button class="mini" data-a="unready">Je ne suis plus prêt</button></p>`;
+  else stage.innerHTML=`${lostMsg}<p class="res">Salut ${esc(room.name)} !</p><p class="msg">Touche « Je suis prêt » : ça ouvre ton micro. La partie démarre quand l'hôte la lance.</p>`+btn('ready','Je suis prêt');
+}
+
+// panneau sous la console
+function renderOnline(){
+  const B=$('onlBody');
+  if(!room){
+    const nm=esc(ls.get('stroop-online-name')||(me()?me().name:''));
+    let saved=null;try{saved=inviteCode&&JSON.parse(ls.get('stroop-host-'+inviteCode)||'null')}catch(e){}
+    const mine=saved&&saved.host===myId;
+    B.innerHTML=`<label class="lbl" for="oname" style="display:block;margin-top:10px">Ton pseudo</label><div class="addf" style="margin-top:4px"><input id="oname" maxlength="20" autocomplete="off" placeholder="Pseudo" value="${nm}"></div>`
+      +(inviteCode?`<p style="margin:12px 0 0">${mine?'Tu es l\'hôte de la partie':'On t\'invite dans la partie'} <b>${esc(inviteCode)}</b>.</p><div class="row2"><button class="btn" data-o="${mine?'resume':'join'}">${mine?'Reprendre ma partie':'Rejoindre la partie'}</button><button class="mini" data-o="create">Créer une autre partie</button></div>`
+        :`<div class="row2"><button class="btn" data-o="create">Créer une partie</button></div>`)
+      +`<p class="hint" id="ohint">Chacun joue sur son téléphone, avec son micro, et voit les mêmes mots dans le même ordre.</p>`;
+    return;
+  }
+  const S=room.st,link=linkOf(room.code);
+  let h=`<p style="margin:8px 0 0" class="lbl">Code de la partie</p><div class="code">${esc(room.code)}</div>`;
+  if(room.host&&!room.ended)h+=`<div class="inv"><input readonly id="olink" value="${esc(link)}" aria-label="Lien d'invitation"><button class="btn" data-o="share">Envoyer l'invitation</button><button class="mini" data-o="copy">Copier</button></div>`;
+  if(room.gone)h+=`<p class="hint err">L'hôte s'est déconnecté. On attend son retour…</p>`;
+  h+=`<p class="hint" id="ohint">${room.host?'Envoie le lien à tes amis : ils arrivent ici en l\'ouvrant.':'C\'est l\'hôte qui choisit la durée et lance la partie.'}</p>`;
+  if(S){
+    const list=S.phase==='lobby'?S.players:[...ranked(S),...S.players.filter(p=>p.st!=='fin'&&p.st!=='play')];
+    h+=`<ol class="list">${list.map(p=>{const [c,t]=stLabel(p,S);return `<li class="pr${p.id===myId?' me':''}"><span class="rk">${p.id===S.host?'★':''}</span><span><span class="nm">${esc(p.name)}${p.id===myId?' (toi)':''}</span><span class="sc">${p.id===S.host?'hôte':'invité'}</span></span><span class="acts"><span class="st ${c}">${esc(t)}</span>${room.host&&p.id!==myId&&S.phase!=='play'?`<button class="mini" data-o="kick" data-id="${esc(p.id)}">Retirer</button>`:''}</span></li>`}).join('')}</ol>`;
+    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.dur} s par manche</p>`;
+  }
+  h+=`<button class="lnk" data-o="quit">${room.host?'Fermer la partie':'Quitter la partie'}</button>`;
+  B.innerHTML=h;
+}
+$('onlBody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
+  if(o==='create'){let c='';for(let i=0;i<6;i++)c+=AL[Math.random()*AL.length|0];connect(c,true)}
+  else if(o==='join')connect(inviteCode,false);
+  else if(o==='resume')connect(inviteCode,true);
+  else if(o==='quit')quit();
+  else if(o==='kick')hostKick(b.dataset.id);
+  else if(o==='copy'||o==='share'){
+    const link=linkOf(room.code),copy=()=>navigator.clipboard.writeText(link).then(()=>ohint('Lien copié. Colle-le dans un message.')).catch(()=>{const i=$('olink');i.select();ohint('Sélectionne le lien et copie-le.')});
+    if(o==='share'&&navigator.share)navigator.share({title:'Test de Stroop',text:`Viens jouer au test de Stroop avec moi ! Partie ${room.code} :`,url:link}).catch(()=>{});else copy();
+  }
+});
+$('onlBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='oname'){const b=$('onlBody').querySelector('.btn');b&&b.click()}});
+window.addEventListener('pagehide',()=>{if(room&&!room.host)send({t:'bye'})});
+if(inviteCode)setMode('online');
+
 stopB.addEventListener('click',()=>end('aborted'));
 // le micro coupe en pleine partie : on arrête proprement
-function lost(){if(phase==='countdown'||phase==='running')end('lost')}
+function lost(){if(phase==='countdown'||phase==='running'||phase==='ready')end('lost')}
 
 const idleText="prêt, il s'ouvre quand tu cliques sur Commencer";
 
