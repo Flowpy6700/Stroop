@@ -155,7 +155,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
   <div class="plh"><h2>Partie en ligne</h2><span class="net" id="net"></span></div>
   <div id="onlBody"></div>
 </section>
-<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les 11 couleurs : bleu, noir, jaune, rouge, rose, marron, gris, violet, vert, orange, blanc.</p>
+<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les 11 couleurs : bleu, noir, jaune, rouge, rose, marron, gris, violet, vert, orange, blanc. Bloqué sur un mot ? Dis « passe » ou « suivant » pour le sauter.</p>
 </div>
 
 <script>
@@ -239,14 +239,18 @@ const SAY={bleu:'bleu',bleue:'bleu',bleus:'bleu',bleues:'bleu',blue:'bleu',bleuh
   jaune:'jaune',jaunes:'jaune',jeaune:'jaune',
   rouge:'rouge',rouges:'rouge',rouj:'rouge',rouje:'rouge',ruge:'rouge',rougeur:'rouge',rooj:'rouge',bouge:'rouge',rouche:'rouge',
   rose:'rose',roses:'rose',roze:'rose',
-  marron:'marron',marrons:'marron',maron:'marron',marons:'marron',
+  marron:'marron',marrons:'marron',maron:'marron',marons:'marron',marrond:'marron',marond:'marron',marrant:'marron',marrante:'marron',marrants:'marron',marant:'marron',marion:'marron',maroon:'marron',mareon:'marron',marrom:'marron',
+  passe:'passe',passer:'passe',passez:'passe',suivant:'passe',suivante:'passe',joker:'passe',
   gris:'gris',grise:'gris',grises:'gris',gri:'gris',grit:'gris',
   violet:'violet',violette:'violet',violets:'violet',violettes:'violet',viollet:'violet',
   vert:'vert',verte:'vert',verts:'vert',vertes:'vert',ver:'vert',vers:'vert',verre:'vert',verres:'vert',vair:'vert',
   orange:'orange',oranges:'orange',orang:'orange',
   blanc:'blanc',blanche:'blanc',blancs:'blanc',blanches:'blanc',blan:'blanc',blancheur:'blanc'};
-function colorsIn(t){return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/)
-  .map(w=>SAY[w]||null).filter(Boolean)}
+// un mot reconnu, ou deux morceaux collés (« ma ron » -> maron) ; « passe » fait sauter le mot
+function colorsIn(t){
+  const w=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(Boolean),out=[];
+  for(let i=0;i<w.length;i++){if(SAY[w[i]])out.push(SAY[w[i]]);else if(i+1<w.length&&SAY[w[i]+w[i+1]]&&!SAY[w[i+1]]){out.push(SAY[w[i]+w[i+1]]);i++}}
+  return out}
 // texte d'une phrase en cours (partiel) ou terminée (final) : ne traite que les nouvelles couleurs
 function handle(text,final){
   const cs=colorsIn(text);
@@ -261,12 +265,13 @@ function pick(){
   cur={w:w.n,ink:k.n};
   stage.innerHTML=`<div class="word" style="color:${k.c}">${w.n[0].toUpperCase()+w.n.slice(1)}</div><div class="mark" id="mark"></div>`;
 }
-function flash(ok){const m=$('mark');if(!m)return;m.textContent=ok?'✓':'✗';m.style.color=ok?'#9aa0aa':'#e3161b';m.classList.add('on');
+function flash(ok){const m=$('mark');if(!m)return;const sk=ok==='skip';m.textContent=sk?'↷':ok?'✓':'✗';m.style.color=ok?'#9aa0aa':'#e3161b';m.classList.add('on');
   if(!ok){const w=stage.querySelector('.word');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
   setTimeout(()=>m.classList.remove('on'),ok?180:350)}
 
 function answer(n){
   if(phase!=='running'||!cur)return;
+  if(n==='passe'){pick();flash('skip');return}
   if(n===cur.ink){score++;$('score').textContent=score;pick();flash(true)}
   else{errs++;$('err').textContent=errs;flash(false)}
   if(mode==='online'&&room)send({t:'sc',score,errs});

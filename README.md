@@ -14,6 +14,7 @@ On peut jouer **en local**, sur un seul téléphone qu'on se passe, ou **en lign
 2. Clique sur **Commencer** et autorise le micro si le navigateur le demande.
 3. Après le décompte 3‑2‑1, dis la couleur de l'encre de chaque mot.
 4. Une bonne réponse affiche ✓ et passe au mot suivant. Une mauvaise couleur affiche ✗ et compte une erreur.
+   Bloqué sur un mot que le micro ne comprend pas ? Dis **« passe »** ou **« suivant »** : le mot est sauté, sans point ni erreur.
 5. À la fin, ton score s'affiche et ton record est mis à jour si tu l'as battu.
 
 Il y a 11 couleurs : **bleu**, **noir**, **jaune**, **rouge**, **rose**, **marron**, **gris**, **violet**, **vert**, **orange** et **blanc**. Chaque mot a un fin contour sombre, pour que le blanc et le jaune se voient sur l'écran blanc. Le micro accepte aussi les accords (« bleue », « verte », « blanche »…) et quelques mots qu'il comprend souvent de travers (« verre » pour vert, par exemple).
