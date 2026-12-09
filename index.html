@@ -118,8 +118,13 @@ function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList
 function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':''}
 
 // couleurs dites dans un texte, dans l'ordre
+// mots entendus -> couleur (avec les accords et ce que la reconnaissance vocale comprend souvent de travers)
+const SAY={bleu:'bleu',bleue:'bleu',bleus:'bleu',bleues:'bleu',blue:'bleu',bleuh:'bleu',
+  noir:'noir',noire:'noir',noirs:'noir',noires:'noir',
+  jaune:'jaune',jaunes:'jaune',jeaune:'jaune',
+  rouge:'rouge',rouges:'rouge',rouj:'rouge',rouje:'rouge',ruge:'rouge',rougeur:'rouge',rooj:'rouge',bouge:'rouge',rouche:'rouge'};
 function colorsIn(t){return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/)
-  .map(w=>{const m=w.match(/^(bleu|noir|jaune|rouge)(e|s|es|x)?$/);return m?m[1]:null}).filter(Boolean)}
+  .map(w=>SAY[w]||null).filter(Boolean)}
 // texte d'une phrase en cours (partiel) ou terminée (final) : ne traite que les nouvelles couleurs
 function handle(text,final){
   const cs=colorsIn(text);
@@ -226,16 +231,21 @@ function useDictation(d){
 
 // 2) ailleurs : la reconnaissance vocale du navigateur (Chrome, Edge)
 function useSpeech(SR){
-  let rec=null,want=false,pend=null,counts={};
+  let rec=null,want=false,pend=null,counts={},fin={};
+  // la couleur de la meilleure alternative qui en contient une
+  const best=res=>{for(let a=0;a<res.length;a++){const cs=colorsIn(res[a].transcript);if(cs.length)return{t:res[a].transcript,cs}}return{t:res[0].transcript,cs:[]}};
   const mk=()=>{
-    const r=new SR();r.lang='fr-FR';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    const r=new SR();r.lang='fr-FR';r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
     r.onstart=()=>{micText("à l'écoute, parle !",true);if(pend){pend.res();pend=null}};
     r.onresult=e=>{
       for(let i=e.resultIndex;i<e.results.length;i++){
-        const t=e.results[i][0].transcript;heard(t);
-        const cs=colorsIn(t),done=counts[i]||0;
+        const res=e.results[i],{t,cs}=best(res);heard(t);
+        // Chrome sur Android réutilise la même case pour une nouvelle phrase : on repart de zéro
+        if(fin[i]!==undefined){if(t===fin[i])continue;delete fin[i];counts[i]=0}
+        const done=counts[i]||0;
         for(let j=done;j<cs.length;j++)answer(cs[j]);
         counts[i]=Math.max(done,cs.length);
+        if(res.isFinal)fin[i]=t;
       }
     };
     r.onerror=e=>{
@@ -245,7 +255,7 @@ function useSpeech(SR){
       if(pend){pend.rej({code:c});pend=null}else lost();
     };
     r.onend=()=>{
-      counts={};
+      counts={};fin={};
       if(want){try{r.start();return}catch(err){}want=false;if(pend){pend.rej({code:'upstream_error'});pend=null}else lost()}
       micText(idleText);
     };
@@ -253,7 +263,7 @@ function useSpeech(SR){
   };
   mic={
     start(){
-      want=true;counts={};
+      want=true;counts={};fin={};
       return new Promise((res,rej)=>{pend={res,rej};rec=mk();
         try{rec.start()}catch(e){want=false;pend=null;rej({code:'upstream_error'})}});
     },
