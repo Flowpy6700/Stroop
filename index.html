@@ -150,6 +150,10 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .pl .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lbl2{font-size:13px;color:var(--muted);margin:0 0 6px}
 .pl .sw{border-color:light-dark(#14161a66,#ffffff88)}
+.pset{margin-top:14px;padding-top:12px;border-top:1px solid light-dark(#e6e8ec,#3a3f48)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pl .rank li{border-color:light-dark(#e6e8ec,#3a3f48)}
+.rank small{font-weight:400;color:#5b6270}
 .btn2{min-height:48px;margin-top:6px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
 </style>
 <section class="pl" id="cfgp" aria-label="Réglages de la partie">
@@ -167,6 +171,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
   <p class="hint" id="hint">Touche un joueur pour que ce soit son tour.</p>
   <p class="lbl2" id="rkl"></p>
   <ol class="list" id="list"></ol>
+  <div id="partyBox"></div>
 </section>
 <style>
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -252,16 +257,16 @@ $('addF').addEventListener('submit',e=>{
   if(!n)return hint('Écris un pseudo.',true);
   if(players.some(x=>x.name.toLowerCase()===n.toLowerCase()))return hint(`« ${n} » existe déjà.`,true);
   const x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,best:{},hist:{},games:0};
-  players.push(x);if(phase==='idle')curId=x.id;save();$('nick').value='';hint(phase==='idle'?`${n} est ajouté, c'est son tour.`:`${n} est ajouté.`);render();
+  players.push(x);if(phase==='idle')curId=x.id;save();$('nick').value='';hint(phase==='idle'?`${n} est ajouté, c'est son tour.`:`${n} est ajouté.`);render();renderParty();
 });
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;const x=players.find(p=>p.id===b.dataset.id);if(!x)return;const act=b.dataset.act;
-  if(phase!=='idle')return hint('Attends la fin de la partie.',true);
+  if(phase!=='idle'||party)return hint(party?'Pendant la soirée, le jeu choisit qui joue.':'Attends la fin de la partie.',true);
   if(act==='sel'){curId=x.id;armed=null;save();hint(`C'est au tour de ${x.name}.`);render();return}
   if(!arm(act+x.id)){hint(act==='del'?`Touche encore « Confirmer ? » pour retirer ${x.name}.`:`Touche encore « Confirmer ? » pour effacer les scores de ${x.name}.`);render();return}
   if(act==='del'){players=players.filter(p=>p!==x);if(curId===x.id)curId=players[0]?players[0].id:null;hint(`${x.name} est retiré.`)}
   else{x.best={};x.hist={};x.games=0;hint(`Les scores de ${x.name} sont remis à zéro.`)}
-  save();render();
+  save();render();renderParty();
 });
 $('resetAll').addEventListener('click',()=>{
   if(phase!=='idle')return hint('Attends la fin de la partie.',true);
@@ -285,6 +290,7 @@ function applyCfg(fromHost){
 }
 function setCfg(k,v){
   if(phase!=='idle')return;
+  if(party)return hint('Les réglages sont bloqués pendant la soirée.',true);
   if(mode==='online'&&room){if(!room.host)return ohint("C'est l'hôte qui choisit les réglages.",true);if(hostSt.phase==='play')return}
   cfg[k]=v;applyCfg();
   if(mode==='online'&&room&&room.host){Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});publishState(true)}
@@ -444,9 +450,11 @@ function statsHTML(){
 }
 function histHTML(a){const mx=Math.max(...a,1);return `<div class="hist" role="img" aria-label="Tes dernières parties : ${a.join(', ')}">${a.map((v,i)=>`<i style="height:${Math.max(6,v/mx*100)}%"${i===a.length-1?' class="last"':''}></i>`).join('')}</div><p class="lbl" style="margin:2px 0 10px">Tes ${a.length} dernières parties</p>`}
 
+// enregistre la partie du joueur ; vrai si c'est un nouveau record
+function saveRecord(m){if(!m)return false;const k=rkey(),b=bestOf(m);m.games++;m.hist[k]=[...(m.hist[k]||[]),score].slice(-10);const r=score>b;if(r)m.best[k]=score;save();render();return r}
 function end(how){
   const was=phase;phase='idle';clearInterval(raf);stopB.style.display='none';stopB.textContent='Arrêter';
-  if(mic)mic.stop();
+  if(mic&&!(party&&how!=='lost'&&mode==='local'))mic.stop();
   if(was==='test'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}
   if(how==='done'&&was==='running')SND.end();
   if(how==='done'){if(!cfg.sd){$('bar').style.width='0%';$('time').textContent=0}}
@@ -457,17 +465,118 @@ function end(how){
     if(room)room.lastEnd=how;onlineStage();return;
   }
   if(how==='lost'&&was!=='running'){showError('lost');return}
+  if(party&&(was==='running'||was==='countdown'))return partyAfterTurn(how);
   let rec='',hist='';const m=me(),k=rkey();
-  if(how==='done'&&m){const b=bestOf(m);m.games++;m.hist[k]=[...(m.hist[k]||[]),score].slice(-10);if(score>b){m.best[k]=score;rec=`<p class="msg" style="margin:0 auto 8px"><b>Nouveau record pour ${esc(m.name)} !</b></p>`}save();render();if(m.hist[k].length>1)hist=histHTML(m.hist[k])}
+  if(how==='done'&&m){if(saveRecord(m))rec=`<p class="msg" style="margin:0 auto 8px"><b>Nouveau record pour ${esc(m.name)} !</b></p>`;if(m.hist[k].length>1)hist=histHTML(m.hist[k])}
   if(how==='done'&&!m)rec='<p class="msg" style="margin:0 auto 8px">Ajoute un joueur en dessous pour garder tes scores.</p>';
   else if(how==='done'&&players.length>1)rec+='<p class="msg" style="margin:0 auto 10px">Touche le joueur suivant dans la liste, puis Encore.</p>';
   const head=how==='done'?'':`<p class="msg${how==='lost'?' err':''}" style="margin:0 auto 10px">${how==='lost'?why.lost:'Partie arrêtée.'}</p>`;
   stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res">${m?esc(m.name)+'<br>':''}<b>${score}</b>point${score>1?'s':''}${how==='done'?(cfg.sd?' en mort subite':` en ${dur} s`):''}</p>`+statsHTML())+rec+hist+`<button class="cta" id="go">Encore</button>`;
 }
 
+// ---------- soirée : chacun son tour, le jeu enchaîne tout seul ----------
+// Le micro reste ouvert pendant toute la soirée (phase « between » entre deux tours : on n'écoute pas les réponses).
+let party=null,partyT=0,partySetup=false,psel=null,prounds=1,pshuffle=false;
+try{const p=JSON.parse(localStorage.getItem('stroop-party')||'null');if(p&&Array.isArray(p.order)&&p.i<p.order.length)party=p}catch(e){}
+function partySave(){try{party?localStorage.setItem('stroop-party',JSON.stringify(party)):localStorage.removeItem('stroop-party')}catch(e){}}
+const pname=id=>{const x=players.find(p=>p.id===id);return x?x.name:'?'};
+const ptot=id=>(party.scores[id]||[]).reduce((a,b)=>a+b,0);
+function clearPartyT(){clearInterval(partyT);clearTimeout(partyT);partyT=0}
+
+function renderParty(){
+  const B=$('partyBox');if(!B)return;
+  if(party){
+    const ids=[...new Set(party.order.map(t=>t.id))],sorted=[...ids].sort((a,b)=>ptot(b)-ptot(a)),now=party.order[party.i];
+    B.innerHTML=`<p class="lbl2" style="margin-top:14px">Soirée en cours · tour ${Math.min(party.i+1,party.order.length)} sur ${party.order.length} · ${party.label}</p><ol class="rank pany">${sorted.map((id,i)=>`<li${now&&now.id===id?' class="me"':''}><span>${i+1}.</span><span class="n">${esc(pname(id))}${now&&now.id===id?' · à son tour':''}</span><span class="p">${ptot(id)}</span></li>`).join('')}</ol><button class="lnk" data-p="end">Terminer la soirée maintenant</button>`;
+    return;
+  }
+  if(!partySetup){B.innerHTML=players.length>=2?`<div class="row2"><button class="btn2" data-p="setup">🎉 Soirée : chacun son tour</button></div>`:'';return}
+  if(!psel)psel=players.map(p=>p.id);
+  psel=psel.filter(id=>players.some(p=>p.id===id));
+  B.innerHTML=`<div class="pset"><p class="lbl2">Qui joue ce soir ?</p><div class="chips">${players.map(p=>`<button class="chip" data-p="tog" data-id="${esc(p.id)}" aria-pressed="${psel.includes(p.id)}">${esc(p.name)}</button>`).join('')}</div>
+    <p class="lbl2" style="margin-top:10px">Tours par joueur</p><div class="chips">${[1,2,3].map(n=>`<button class="chip" data-p="rounds" data-n="${n}" aria-pressed="${prounds===n}">${n}</button>`).join('')}<button class="chip" data-p="shuffle" aria-pressed="${pshuffle}">Ordre au hasard</button></div>
+    <p class="hint">${psel.length} joueur${psel.length>1?'s':''} · ${psel.length*prounds} tours · réglages : ${rlabel()}</p>
+    <div class="row2"><button class="btn" data-p="go"${psel.length<2?' disabled':''}>Commencer la soirée</button><button class="mini" data-p="cancel">Annuler</button></div></div>`;
+}
+$('partyBox').addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p;
+  if(a==='setup'){if(phase!=='idle')return hint('Attends la fin de la partie.',true);partySetup=true;psel=null}
+  else if(a==='cancel')partySetup=false;
+  else if(a==='tog'){const id=b.dataset.id;psel=psel.includes(id)?psel.filter(x=>x!==id):[...psel,id]}
+  else if(a==='rounds')prounds=+b.dataset.n;
+  else if(a==='shuffle')pshuffle=!pshuffle;
+  else if(a==='go')return partyStart();
+  else if(a==='end')return partyEnd();
+  renderParty();
+});
+
+function partyStart(){
+  if(phase!=='idle'||psel.length<2)return;
+  let ids=players.filter(p=>psel.includes(p.id)).map(p=>p.id);
+  if(pshuffle)ids=ids.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+  const order=[];for(let r=1;r<=prounds;r++)for(const id of ids)order.push({id,r});
+  party={order,i:0,rounds:prounds,scores:{},label:rlabel()};partySetup=false;partySave();renderParty();
+  openMic(()=>{phase='between';stopB.style.display='none';partyTurn()});
+}
+// écran « Au tour de … » puis départ automatique
+function partyTurn(){
+  clearPartyT();
+  if(!party)return;
+  if(party.i>=party.order.length)return partyEnd();
+  const t=party.order[party.i];curId=t.id;save();render();renderParty();
+  let n=5;SND.go();
+  const draw=()=>{stage.innerHTML=`<p class="lbl" style="margin:0">Tour ${party.i+1} sur ${party.order.length}${party.rounds>1?` · manche ${t.r}`:''}</p><p class="res" style="margin:4px 0 6px">Au tour de</p><div class="word" style="color:#14161a;font-family:Rubik,system-ui,sans-serif;font-size:clamp(40px,9vw,72px)">${esc(pname(t.id))} !</div><p class="msg">Passe-lui le téléphone. Ça commence dans <b>${n}</b> s…</p><p class="row2" style="justify-content:center"><button class="mini" data-p2="pause">Pause</button><button class="mini" data-p2="skip">Passer son tour</button></p>`};
+  draw();
+  partyT=setInterval(()=>{n--;if(n>0){draw();SND.tick()}else{clearPartyT();if(phase==='between'){rnd=Math.random;resetRound();phase='countdown';stopB.style.display='block';countdown(3)}}},1000);
+}
+// fin d'un tour (appelé par end())
+function partyAfterTurn(how){
+  clearPartyT();
+  if(how==='lost'){phase='idle';return partyPause('lost')}
+  if(how==='aborted'){phase='between';return partyPause('stop')}
+  const m=me(),rec=saveRecord(m);
+  party.scores[m.id]=[...(party.scores[m.id]||[]),score];party.i++;partySave();renderParty();
+  phase='between';
+  const next=party.order[party.i];
+  stage.innerHTML=`<p class="res">${esc(m.name)}<br><b>${score}</b>point${score>1?'s':''}</p>${statsHTML()}${rec?`<p class="msg" style="margin:0 auto 8px"><b>Nouveau record pour ${esc(m.name)} !</b></p>`:''}<p class="msg">${next?`Ensuite : <b>${esc(pname(next.id))}</b>`:'C\'était le dernier tour !'}</p>`;
+  partyT=setTimeout(()=>{if(phase==='between')next?partyTurn():partyEnd()},5000);
+}
+function partyPause(why){
+  clearPartyT();renderParty();
+  const t=party.order[party.i];
+  const msg=why==='lost'?`<p class="msg err">${why.lost}</p>`:why==='stop'?`<p class="msg">Tour de ${esc(pname(t.id))} arrêté.</p>`:'<p class="msg">La soirée est en pause.</p>';
+  const go=why==='lost'?'reopen':why==='stop'?'again':'resume';
+  stage.innerHTML=`<p class="res">Pause</p>${msg}<p style="margin:14px 0 0"><button class="cta sm" data-p2="${go}">${why==='stop'?'Rejouer ce tour':'Reprendre'}</button></p><p class="row2" style="justify-content:center">${why==='stop'?'<button class="mini" data-p2="skip">Passer au suivant</button>':''}<button class="mini" data-p2="end">Terminer la soirée</button></p>`;
+}
+function partyAct(a){
+  if(!party)return;
+  if(a==='pause'){if(phase==='between')partyPause('pause')}
+  else if(a==='resume'||a==='again'){if(phase==='between')partyTurn();else if(phase==='idle')openMic(()=>{phase='between';stopB.style.display='none';partyTurn()})}
+  else if(a==='reopen')openMic(()=>{phase='between';stopB.style.display='none';partyTurn()});
+  else if(a==='skip'){party.i++;partySave();if(phase==='between')partyTurn();else partyAct('reopen')}
+  else if(a==='end')partyEnd();
+  else if(a==='replay'){const last=party;party=null;psel=[...new Set(last.order.map(t=>t.id))];prounds=last.rounds;pshuffle=false;partyStart()}
+  else if(a==='close'){party=null;partySave();stage.innerHTML=introHTML;renderParty();render()}
+}
+function partyEnd(){
+  clearPartyT();
+  if(!party)return;
+  if(phase==='countdown'||phase==='running'){clearInterval(raf)}
+  phase='idle';stopB.style.display='none';if(mic)mic.stop();
+  const ids=[...new Set(party.order.map(t=>t.id))].sort((a,b)=>ptot(b)-ptot(a));
+  SND.end();
+  stage.innerHTML=`<p class="res" style="margin-bottom:8px">Classement de la soirée</p><ol class="rank">${ids.map((id,i)=>`<li><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</span><span class="n">${esc(pname(id))}${party.rounds>1&&party.scores[id]?` <small>(${party.scores[id].join(' + ')})</small>`:''}</span><span class="p">${ptot(id)}</span></li>`).join('')}</ol><p class="row2" style="justify-content:center"><button class="cta sm" data-p2="replay">Rejouer</button><button class="mini" data-p2="close">Terminer</button></p>`;
+  const done=party;party={...done,i:done.order.length};partySave();try{localStorage.removeItem('stroop-party')}catch(e){}
+  renderParty();$('partyBox').innerHTML='';
+}
+// une soirée interrompue (page rechargée) peut reprendre
+if(party&&mode==='local'){stage.innerHTML=`<p class="res">Soirée en cours</p><p class="msg">Tour ${party.i+1} sur ${party.order.length}. C'est au tour de <b>${esc(pname(party.order[party.i].id))}</b>.</p><p style="margin:14px 0 0"><button class="cta sm" data-p2="reopen">Reprendre la soirée</button></p><p><button class="mini" data-p2="end">Voir le classement et arrêter</button></p>`}
+renderParty();
+
 stage.addEventListener('click',e=>{
+  const p2=e.target.closest('[data-p2]');if(p2)return partyAct(p2.dataset.p2);
   const a=e.target.closest('[data-a]');if(a)return onlineAct(a.dataset.a);
-  if(e.target.id==='go'){if(mode==='online')onlineStage();else start()}
+  if(e.target.id==='go'){if(mode==='online')onlineStage();else if(!party)start()}
 });
 // ---------- partie en ligne : un relais public (MQTT) fait passer les messages ----------
 // L'hôte tient l'état de la partie et le publie ; les invités lui envoient leurs actions.
@@ -491,7 +600,7 @@ function loadLib(){
 }
 
 function setMode(m){
-  if(phase!=='idle'||room)return;
+  if(phase!=='idle'||room||party)return;
   mode=m;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m===m);
   $('pl').hidden=m!=='local';$('onl').hidden=m!=='online';
   if(m==='local'){stage.innerHTML=introHTML;render()}else{renderOnline();onlineStage();showBest()}
@@ -714,7 +823,7 @@ if(inviteCode){
 
 stopB.addEventListener('click',()=>end('aborted'));
 // le micro coupe en pleine partie : on arrête proprement
-function lost(){if(phase==='countdown'||phase==='running'||phase==='ready')end('lost')}
+function lost(){if(phase==='countdown'||phase==='running'||phase==='ready')end('lost');else if(phase==='between'&&party){phase='idle';partyPause('lost')}}
 
 const idleText="prêt, il s'ouvre quand tu cliques sur Commencer";
 
