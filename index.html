@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test de Stroop</title>
+<meta name="claude:search" content="Un jeu du test de Stroop en français qui se joue uniquement à la voix : un mot de couleur s'affiche dans une autre couleur d'encre, et il faut dire au micro la couleur de l'encre, pas le mot. Le micro valide la bonne réponse, et un compte à rebours de 30, 60 ou 90 secondes compte les bonnes réponses et les erreurs. Présenté comme une console portable à deux écrans tenue comme un livre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, quick, a party game you pass around.
+   IDEA: a handheld two-screen console held sideways like a book.
+   PICTURE: the console itself, both white screens, the word huge on the right.
+   COLOUR and TYPE: silver-grey shell, white screens, the four ink colours; Rubik.
+   LAYOUT: console at top, screens side by side, stacked under 640px. */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecf1,#15171c);--ink:light-dark(#1b1d22,#eceef2);--shell:light-dark(#c9ced6,#3a3f48);--shell2:light-dark(#b3b9c3,#2b2f36);--muted:light-dark(#5b6270,#a4abb8);--ok:#18a058;--bad:#e3161b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #1f4fe0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 40px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:800}
+.lead{margin:0 0 16px;color:var(--muted);max-width:62ch}
+.ds{background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:28px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:0;box-shadow:0 18px 40px -18px #0006,inset 0 2px 0 #fff5}
+.hinge{background:linear-gradient(90deg,#0002,#fff3,#0002);border-radius:6px;margin:30px 3px}
+.scr{background:#fff;color:#14161a;border-radius:8px;border:6px solid #2a2d33;aspect-ratio:3/4;position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(max-width:640px){.ds{grid-template-columns:minmax(0,1fr);gap:12px}.hinge{display:none}.scr{aspect-ratio:auto}#left{min-height:220px}#right{min-height:330px}}
+</style>
+<div class="wrap">
+<h1>Test de Stroop</h1>
+<p class="lead">Dis à voix haute la <b>couleur de l'encre</b>, pas le mot écrit. Tout se joue au micro : il valide dès que tu dis la bonne couleur. Fais le maximum de bonnes réponses avant la fin du temps.</p>
+
+<style>
+#left{padding:16px;gap:10px}
+.lbl{font-size:13px;color:#5b6270;margin:0}
+.big{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.row>div{flex:1}
+.bar{height:10px;background:#e6e8ec;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#1f4fe0;transition:width .1s linear}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #c9ced6;background:#fff;color:#14161a;font-weight:600}
+.chip[aria-pressed=true]{border-color:#14161a;background:#14161a;color:#fff}
+.mic{font-size:14px;padding:8px 10px;border-radius:8px;background:#f2f4f7;color:#3a3f48;margin-top:auto;display:flex;gap:10px;align-items:flex-start}
+.mic b{font-weight:600}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;background:#b3b9c3;margin-top:5px}
+.dot.on{background:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e3161b33}}
+.heard{display:block;color:#5b6270;font-style:italic;min-height:1.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.best{font-size:14px;color:#3a3f48}
+</style>
+<div class="ds">
+<section class="scr" id="left" aria-label="Écran des scores">
+  <div class="row">
+    <div><p class="lbl">Temps</p><div class="big" id="time">30</div></div>
+    <div><p class="lbl">Bonnes réponses</p><div class="big" id="score" style="color:var(--ok)">0</div></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="row"><div><p class="lbl">Erreurs</p><div style="font-size:24px;font-weight:800;color:var(--bad)" id="err">0</div></div><div class="best" id="best"></div></div>
+  <div><p class="lbl" style="margin-bottom:6px">Durée</p>
+    <div class="chips" id="durs"><button class="chip" data-d="30" aria-pressed="true">30 s</button><button class="chip" data-d="60" aria-pressed="false">60 s</button><button class="chip" data-d="90" aria-pressed="false">90 s</button></div></div>
+  <div class="mic" id="mic"><i class="dot" id="dot"></i><div style="flex:1"><b id="micState">Micro : préparation…</b><span class="heard" id="heard"></span></div></div>
+</section>
+<div class="hinge"></div>
+
+<style>
+#right{align-items:center;justify-content:center;text-align:center;padding:14px}
+.stop{position:absolute;top:8px;left:8px;min-height:40px;padding:0 14px;border:2px solid #8a909b;background:#f2f4f7;color:#14161a;border-radius:4px;font-weight:600;display:none}
+.word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(60px,14vw,120px);line-height:1;font-weight:700;letter-spacing:-.01em}
+.mark{height:70px;font-size:64px;line-height:70px;font-weight:800;opacity:0;transition:opacity .15s}
+.mark.on{opacity:1}
+.cta{min-height:56px;padding:0 34px;border:3px solid #14161a;background:#fff;color:#14161a;font-size:26px;font-weight:800;border-radius:6px;box-shadow:4px 4px 0 #14161a}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #14161a}
+.msg{max-width:30ch;color:#3a3f48;margin:14px auto 0;font-size:15px}
+.msg.err{color:#b3120f}
+.res{font-size:20px;margin:0 0 18px}
+.res b{font-size:56px;display:block;line-height:1.1;color:var(--ok)}
+.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.note{font-size:14px;color:var(--muted);margin:14px 0 0;max-width:70ch}
+</style>
+<section class="scr" id="right" aria-label="Écran du jeu" aria-live="polite">
+  <button class="stop" id="stop">Arrêter</button>
+  <div id="stage">
+    <div class="word" style="color:#e3161b">Bleu</div>
+    <p class="msg">Ici, il fallait dire <b>« rouge »</b>.</p>
+    <p style="margin:18px 0 0"><button class="cta" id="go">Commencer</button></p>
+  </div>
+</section>
+</div>
+<p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Les quatre couleurs : bleu, noir, jaune, rouge.</p>
+</div>
+
+<script>
+{
+const C=[{n:'bleu',c:'#1f4fe0'},{n:'noir',c:'#111214'},{n:'jaune',c:'#f2cf00'},{n:'rouge',c:'#e3161b'}];
+const $=id=>document.getElementById(id);
+const stage=$('stage'),stopB=$('stop');
+let dur=30,phase='idle',tEnd=0,score=0,errs=0,cur=null,raf=0,mic=null,micReady=false,consumed=0;
+// phase: idle | waiting (micro en cours d'ouverture) | countdown | running
+
+const bestKey=d=>'stroop-best-'+d;
+function getBest(d){try{return +localStorage.getItem(bestKey(d))||0}catch(e){return 0}}
+function setBest(d,v){try{localStorage.setItem(bestKey(d),v)}catch(e){}}
+function showBest(){const b=getBest(dur);$('best').textContent=b?`Record (${dur} s) : ${b}`:`Pas encore de record en ${dur} s`}
+showBest();
+
+$('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||phase!=='idle')return;dur=+b.dataset.d;
+  for(const c of $('durs').children)c.setAttribute('aria-pressed',c===b);$('time').textContent=dur;showBest()});
+
+function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList.toggle('on',!!on)}
+function heard(t){$('heard').textContent=t?'« '+t.trim()+' »':''}
+
+// couleurs dites dans un texte, dans l'ordre
+function colorsIn(t){return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/[^a-z]+/)
+  .map(w=>{const m=w.match(/^(bleu|noir|jaune|rouge)(e|s|es|x)?$/);return m?m[1]:null}).filter(Boolean)}
+// texte d'une phrase en cours (partiel) ou terminée (final) : ne traite que les nouvelles couleurs
+function handle(text,final){
+  const cs=colorsIn(text);
+  for(let i=consumed;i<cs.length;i++)answer(cs[i]);
+  consumed=Math.max(consumed,cs.length);
+  if(final)consumed=0;
+}
+
+function pick(){
+  let w,k;
+  do{w=C[Math.random()*4|0];k=C[Math.random()*4|0]}while(w===k||(cur&&(w.n===cur.w||k.n===cur.ink)));
+  cur={w:w.n,ink:k.n};
+  stage.innerHTML=`<div class="word" style="color:${k.c}">${w.n[0].toUpperCase()+w.n.slice(1)}</div><div class="mark" id="mark"></div>`;
+}
+function flash(ok){const m=$('mark');if(!m)return;m.textContent=ok?'✓':'✗';m.style.color=ok?'#9aa0aa':'#e3161b';m.classList.add('on');
+  if(!ok){const w=stage.querySelector('.word');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
+  setTimeout(()=>m.classList.remove('on'),ok?180:350)}
+
+function answer(n){
+  if(phase!=='running'||!cur)return;
+  if(n===cur.ink){score++;$('score').textContent=score;pick();flash(true)}
+  else{errs++;$('err').textContent=errs;flash(false)}
+}
+
+function tick(){
+  const left=Math.max(0,tEnd-performance.now());
+  $('time').textContent=Math.ceil(left/1000);
+  $('bar').style.width=(left/(dur*1000)*100)+'%';
+  if(left<=0)return end('done');
+  raf=requestAnimationFrame(tick);
+}
+
+function countdown(n){
+  if(phase!=='countdown')return;
+  if(n===0){phase='running';tEnd=performance.now()+dur*1000;pick();raf=requestAnimationFrame(tick);return}
+  stage.innerHTML=`<div class="word" style="color:#14161a">${n}</div><p class="msg">Prépare-toi à parler…</p>`;
+  setTimeout(()=>countdown(n-1),800);
+}
+
+const why={
+  not_granted:"Le micro est refusé. Touche l'icône à gauche de l'adresse, puis Autorisations ou Paramètres du site, autorise le micro et réessaie.",
+  not_granted_claude:"Le micro est refusé. Autorise-le dans le menu Permissions de la page, puis réessaie.",
+  local:"Sur téléphone, le micro ne marche pas quand le fichier est ouvert depuis les téléchargements. Mets la page en ligne (GitHub Pages, en https) et ouvre le lien dans Chrome.",
+  dismissed:"La demande d'accès au micro a été fermée. Réessaie et choisis Autoriser.",
+  unavailable:"Le micro n'est pas disponible ici. Ouvre la page dans Chrome ou Edge, sur ordinateur ou Android.",
+  rate_limited:"Le micro est occupé. Réessaie dans un instant.",
+  network:"La reconnaissance vocale a besoin d'une connexion internet. Vérifie ta connexion et réessaie.",
+  insecure:"Le micro ne marche que si la page est ouverte en https.",
+  lost:"Le micro s'est coupé pendant la partie.",
+  loading:"Le micro se prépare encore. Réessaie dans une seconde."
+};
+function showError(code){
+  if(code==='not_granted'&&window.claude)code='not_granted_claude';
+  stage.innerHTML=`<p class="res">Pas de micro</p><p class="msg err">${why[code]||"Le micro n'a pas pu démarrer. Réessaie."}</p><p style="margin:18px 0 0"><button class="cta" id="go">Réessayer</button></p>`;
+}
+
+function start(){
+  if(!mic){showError(micReady?'unavailable':'loading');return}
+  if(mic.blocked){showError(mic.blocked);return}
+  score=0;errs=0;cur=null;consumed=0;$('score').textContent=0;$('err').textContent=0;$('bar').style.width='100%';$('time').textContent=dur;heard('');
+  phase='waiting';stopB.style.display='block';
+  stage.innerHTML=`<div class="word" style="color:#14161a;font-size:72px">🎙</div><p class="msg">Ouverture du micro… Autorise-le si on te le demande.</p>`;
+  // appelé directement depuis le clic, sans rien attendre avant
+  mic.start().then(()=>{if(phase==='waiting'){phase='countdown';countdown(3)}})
+    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';const c=e&&e.code;if(c==='stopped')return;showError(c)});
+}
+
+function end(how){
+  const was=phase;phase='idle';cancelAnimationFrame(raf);stopB.style.display='none';
+  if(mic)mic.stop();
+  if(how==='lost'&&was!=='running'){showError('lost');return}
+  let rec='';
+  if(how==='done'){const b=getBest(dur);if(score>b){setBest(dur,score);rec='<p class="msg"><b>Nouveau record !</b></p>'}showBest()}
+  const head=how==='done'?'':`<p class="msg${how==='lost'?' err':''}" style="margin:0 auto 10px">${how==='lost'?why.lost:'Partie arrêtée.'}</p>`;
+  stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res"><b>${score}</b>bonne${score>1?'s':''} réponse${score>1?'s':''}${how==='done'?` en ${dur} s`:''}<br><span style="color:#e3161b">${errs} erreur${errs>1?'s':''}</span></p>`)+rec+`<button class="cta" id="go">Encore</button>`;
+}
+
+stage.addEventListener('click',e=>{if(e.target.id==='go')start()});
+stopB.addEventListener('click',()=>end('aborted'));
+// le micro coupe en pleine partie : on arrête proprement
+function lost(){if(phase==='countdown'||phase==='running')end('lost')}
+
+const idleText="prêt, il s'ouvre quand tu cliques sur Commencer";
+
+// 1) dans Claude : la dictée de la plateforme
+function useDictation(d){
+  let want=false;
+  d.onPartial(({text})=>{if(text){heard(text);handle(text,false)}});
+  d.onFinal(({text})=>{heard(text);handle(text,true)});
+  d.onState(({state,reason})=>{
+    if(state==='listening')micText("à l'écoute, parle !",true);
+    else if(state==='starting')micText('ouverture…');
+    else if(state==='idle'){
+      micText(idleText);consumed=0;
+      if(want&&reason&&reason!=='stopped'){want=false;lost()}
+    }
+  });
+  mic={
+    start(){want=true;return d.start({language:'fr'}).catch(e=>{want=false;throw e})},
+    stop(){want=false;if(d.active())d.stop().catch(()=>{})}
+  };
+  micReady=true;micText(idleText);
+}
+
+// 2) ailleurs : la reconnaissance vocale du navigateur (Chrome, Edge)
+function useSpeech(SR){
+  let rec=null,want=false,pend=null,counts={};
+  const mk=()=>{
+    const r=new SR();r.lang='fr-FR';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onstart=()=>{micText("à l'écoute, parle !",true);if(pend){pend.res();pend=null}};
+    r.onresult=e=>{
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const t=e.results[i][0].transcript;heard(t);
+        const cs=colorsIn(t),done=counts[i]||0;
+        for(let j=done;j<cs.length;j++)answer(cs[j]);
+        counts[i]=Math.max(done,cs.length);
+      }
+    };
+    r.onerror=e=>{
+      const c=e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':e.error==='network'?'network':e.error==='audio-capture'?'unavailable':null;
+      if(!c)return; // no-speech, aborted : on relance tout seul
+      want=false;
+      if(pend){pend.rej({code:c});pend=null}else lost();
+    };
+    r.onend=()=>{
+      counts={};
+      if(want){try{r.start();return}catch(err){}want=false;if(pend){pend.rej({code:'upstream_error'});pend=null}else lost()}
+      micText(idleText);
+    };
+    return r;
+  };
+  mic={
+    start(){
+      want=true;counts={};
+      return new Promise((res,rej)=>{pend={res,rej};rec=mk();
+        try{rec.start()}catch(e){want=false;pend=null;rej({code:'upstream_error'})}});
+    },
+    stop(){want=false;if(pend){pend.rej({code:'stopped'});pend=null}try{rec&&rec.stop()}catch(e){}}
+  };
+  if(location.protocol==='content:')mic.blocked='local';
+  else if(!window.isSecureContext)mic.blocked='insecure';
+  micReady=true;micText(mic.blocked==='local'?"bloqué, mets la page en ligne pour jouer sur téléphone":mic.blocked?"bloqué, la page doit être en https":idleText);
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(window.claude&&claude.use){
+  claude.use('dictation').then(d=>{if(d)useDictation(d);else{micReady=true;micText("non disponible ici, ouvre la page dans Chrome ou Edge")}})
+    .catch(()=>{micReady=true;micText("non disponible ici")});
+}else if(SR)useSpeech(SR);
+else{micReady=true;micText("non disponible dans ce navigateur, ouvre la page dans Chrome ou Edge")}
+}
+</script>
+</body>
+</html>
