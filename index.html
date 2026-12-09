@@ -14,6 +14,7 @@
    COLOUR and TYPE: silver-grey shell, white screens, the four ink colours; Rubik.
    LAYOUT: console at top, screens side by side, stacked under 640px. */
 :root{color-scheme:light dark;--bg:light-dark(#e9ecf1,#15171c);--ink:light-dark(#1b1d22,#eceef2);--shell:light-dark(#c9ced6,#3a3f48);--shell2:light-dark(#b3b9c3,#2b2f36);--muted:light-dark(#5b6270,#a4abb8);--ok:#18a058;--bad:#e3161b}
+:root{--sbg:light-dark(#fff,#1c1f25);--sink:light-dark(#14161a,#eef0f3);--smute:light-dark(#5b6270,#a4abb8);--smute2:light-dark(#3a3f48,#c3c8d1);--sline:light-dark(#e6e8ec,#343842);--sline2:light-dark(#c9ced6,#4a505b);--ssoft:light-dark(#f2f4f7,#262a31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -29,33 +30,33 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .lead{margin:0 0 16px;color:var(--muted);max-width:62ch}
 .ds{background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:28px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:0;box-shadow:0 18px 40px -18px #0006,inset 0 2px 0 #fff5}
 .hinge{background:linear-gradient(90deg,#0002,#fff3,#0002);border-radius:6px;margin:30px 3px}
-.scr{background:#fff;color:#14161a;border-radius:8px;border:6px solid #2a2d33;aspect-ratio:3/4;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.scr{background:var(--sbg);color:var(--sink);border-radius:8px;border:6px solid #2a2d33;aspect-ratio:3/4;position:relative;overflow:hidden;display:flex;flex-direction:column}
 @media(max-width:640px){.ds{grid-template-columns:minmax(0,1fr);gap:12px}.hinge{display:none}.scr{aspect-ratio:auto}#left{min-height:220px}#right{min-height:330px}}
 </style>
 <div class="wrap">
 <h1>Test de Stroop</h1>
-<p class="lead">Dis à voix haute la <b>couleur de l'encre</b>, pas le mot écrit. Tout se joue au micro : il valide dès que tu dis la bonne couleur. Fais le maximum de bonnes réponses avant la fin du temps.</p>
+<p class="lead">Dis à voix haute la <b>couleur de l'encre</b>, pas le mot écrit. Tout se joue au micro : il valide dès que tu dis la bonne couleur. <a href="#learn" style="color:inherit">Pourquoi c'est si dur ?</a></p>
 
 <style>
 #left{padding:16px;gap:10px}
-.lbl{font-size:13px;color:#5b6270;margin:0}
+.lbl{font-size:13px;color:var(--smute);margin:0}
 .big{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:16px;flex-wrap:wrap}
 .row>div{flex:1}
-.bar{height:10px;background:#e6e8ec;border-radius:6px;overflow:hidden}
+.bar{height:10px;background:var(--sline);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:#1f4fe0;transition:width .1s linear}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #c9ced6;background:#fff;color:#14161a;font-weight:600}
-.chip[aria-pressed=true]{border-color:#14161a;background:#14161a;color:#fff}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--sline2);background:var(--sbg);color:var(--sink);font-weight:600}
+.chip[aria-pressed=true]{border-color:var(--sink);background:var(--sink);color:var(--sbg)}
 .chips.off{opacity:.35;pointer-events:none}
-.mic{font-size:14px;padding:8px 10px;border-radius:8px;background:#f2f4f7;color:#3a3f48;margin-top:auto;display:flex;gap:10px;align-items:flex-start}
+.mic{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--ssoft);color:var(--smute2);margin-top:auto;display:flex;gap:10px;align-items:flex-start}
 .mic b{font-weight:600}
-.dot{flex:none;width:12px;height:12px;border-radius:50%;background:#b3b9c3;margin-top:5px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--sline2);margin-top:5px}
 .dot.on{background:var(--bad);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #e3161b33}}
-.heard{display:block;color:#5b6270;font-style:italic;min-height:1.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.best{font-size:14px;color:#3a3f48;display:flex;flex-direction:column}
-.best b{font-size:18px;color:#14161a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heard{display:block;color:var(--smute);font-style:italic;min-height:1.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.best{font-size:14px;color:var(--smute2);display:flex;flex-direction:column}
+.best b{font-size:18px;color:var(--sink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style>
 .modes{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--shell2);margin:0 0 14px}
@@ -80,28 +81,33 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 
 <style>
 #right{align-items:center;justify-content:center;text-align:center;padding:14px}
-.stop{position:absolute;top:8px;left:8px;min-height:40px;padding:0 14px;border:2px solid #8a909b;background:#f2f4f7;color:#14161a;border-radius:4px;font-weight:600;display:none}
+.stop{position:absolute;top:8px;left:8px;min-height:40px;padding:0 14px;border:2px solid var(--sline2);background:var(--ssoft);color:var(--sink);border-radius:4px;font-weight:600;display:none}
 .word{font-family:"Times New Roman",Georgia,serif;font-size:clamp(48px,12vw,104px);line-height:1;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
-.word.lt{-webkit-text-stroke:2px #14161a;paint-order:stroke fill}
+.word.lt{-webkit-text-stroke:2px light-dark(#14161a,transparent);paint-order:stroke fill}
+.word.dk{-webkit-text-stroke:2px light-dark(transparent,#d8dce2);paint-order:stroke fill}
+.hard .word.lt{-webkit-text-stroke-color:#14161a}.hard .word.dk{-webkit-text-stroke-color:transparent}
 .hard{transform:translate(var(--x),var(--y)) scale(var(--s));animation:drift 1.4s ease-in-out infinite alternate}
 .hard .word{padding:.06em .22em;border-radius:14px}
 @keyframes drift{to{translate:var(--dx) var(--dy)}}
 .mark.sm{font-size:34px}
+.cue{display:inline-block;margin:0 0 12px;padding:6px 14px;border-radius:30px;font-weight:800;font-size:17px;border:3px solid var(--sink);background:var(--sbg);color:var(--sink)}
+.cue.inv{background:var(--sink);color:var(--sbg);border-style:dashed;border-color:var(--sbg);outline:3px solid var(--sink)}
+.newc{margin:0 0 10px;font-weight:700;font-size:15px;color:#18a058}
 #right{overflow-y:auto}
-.stats{font-size:14px;color:#3a3f48;margin:0 auto 10px;max-width:34ch;line-height:1.5}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #14161a66;vertical-align:-1px;margin:0 3px 0 2px}
+.stats{font-size:14px;color:var(--smute2);margin:0 auto 10px;max-width:34ch;line-height:1.5}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid light-dark(#14161a66,#ffffff88);vertical-align:-1px;margin:0 3px 0 2px}
 .hist{display:flex;align-items:flex-end;gap:4px;height:44px;justify-content:center}
-.hist i{width:14px;background:#c9ced6;border-radius:3px 3px 0 0}.hist i.last{background:#18a058}
+.hist i{width:14px;background:var(--sline2);border-radius:3px 3px 0 0}.hist i.last{background:#18a058}
 .tgrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:340px;margin:0 auto}
-.tc{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:20px;border:2px solid #c9ced6;font-weight:600;font-size:15px}
+.tc{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:20px;border:2px solid var(--sline2);font-weight:600;font-size:15px}
 .tc.ok{border-color:#18a058;background:#18a05818}
 .tc .sw{width:16px;height:16px;border-radius:50%}
 .mark{height:70px;font-size:64px;line-height:70px;font-weight:800;opacity:0;transition:opacity .15s}
 .mark.on{opacity:1}
-.cta{min-height:56px;padding:0 34px;border:3px solid #14161a;background:#fff;color:#14161a;font-size:26px;font-weight:800;border-radius:6px;box-shadow:4px 4px 0 #14161a}
-.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #14161a}
-.msg{max-width:30ch;color:#3a3f48;margin:14px auto 0;font-size:15px}
-.msg.err{color:#b3120f}
+.cta{min-height:56px;padding:0 34px;border:3px solid var(--sink);background:var(--sbg);color:var(--sink);font-size:26px;font-weight:800;border-radius:6px;box-shadow:4px 4px 0 var(--sink)}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sink)}
+.msg{max-width:30ch;color:var(--smute2);margin:14px auto 0;font-size:15px}
+.msg.err{color:light-dark(#b3120f,#ff6b6b)}
 .res{font-size:20px;margin:0 0 18px}
 .res b{font-size:52px;display:block;line-height:1.1;color:var(--ok)}
 .shake{animation:sh .25s}
@@ -114,6 +120,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
     <div class="word" style="color:#e3161b">Bleu</div>
     <p class="msg">Ici, il fallait dire <b>« rouge »</b>.</p>
     <p style="margin:18px 0 0"><button class="cta" id="go">Commencer</button></p>
+    <p style="margin:14px 0 0"><button class="mini" id="defiBtn">🏁 Défi du jour</button></p>
   </div>
 </section>
 </div>
@@ -153,15 +160,16 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .pset{margin-top:14px;padding-top:12px;border-top:1px solid light-dark(#e6e8ec,#3a3f48)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .pl .rank li{border-color:light-dark(#e6e8ec,#3a3f48)}
-.rank small{font-weight:400;color:#5b6270}
+.rank small{font-weight:400;color:var(--smute)}
 .btn2{min-height:48px;margin-top:6px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
 </style>
 <section class="pl" id="cfgp" aria-label="Réglages de la partie">
   <div class="plh"><h2>Réglages</h2><button class="btn2" id="mtest" type="button">🎙 Tester le micro</button></div>
   <div class="cfgg">
-    <div><p class="lbl2">Niveau</p><div class="chips" id="lvls"><button class="chip" data-v="facile">Facile · 4 couleurs</button><button class="chip" data-v="normal">Normal</button><button class="chip" data-v="difficile">Difficile · le mot bouge</button></div></div>
+    <div><p class="lbl2">Niveau</p><div class="chips" id="lvls"><button class="chip" data-v="facile">Facile · 4 couleurs</button><button class="chip" data-v="normal">Normal</button><button class="chip" data-v="progressif">Progressif · ça monte</button><button class="chip" data-v="difficile">Difficile · le mot bouge</button></div></div>
     <div><p class="lbl2">Mode</p><div class="chips" id="sds"><button class="chip" data-v="0">Chrono</button><button class="chip" data-v="1">Mort subite</button></div></div>
-    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="dalto">Couleurs pour daltoniens</button><button class="chip" id="snd">Son</button></div></div>
+    <div><p class="lbl2">Daltonisme</p><div class="chips" id="daltos"><button class="chip" data-v="">Aucun</button><button class="chip" data-v="rv">Rouge-vert</button><button class="chip" data-v="bj">Bleu-jaune</button></div></div>
+    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="inv">Mode inversé</button><button class="chip" id="snd">Son</button></div></div>
   </div>
   <p class="hint" id="cfgHint"></p>
 </section>
@@ -175,6 +183,10 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 </section>
 <style>
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.qrrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.qr{width:132px;height:132px;flex:none;background:#fff;border-radius:10px;padding:6px;display:grid;place-items:center}
+.qr svg{width:100%;height:100%;display:block}
+.qr.big{width:min(260px,70vw);height:min(260px,70vw);margin:0 auto;border:2px solid var(--sline)}
 .code{font-size:30px;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 .inv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .inv input{flex:1 1 220px;min-height:48px;font:inherit;font-size:14px;padding:0 12px;border:2px solid light-dark(#c9ced6,#4a505b);border-radius:10px;background:var(--bg);color:var(--muted)}
@@ -183,7 +195,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 .st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:light-dark(#e6e8ec,#3a3f48);color:var(--ink);white-space:nowrap}
 .st.ready{background:#18a05822;color:var(--ok)}.st.play{background:#1f4fe022;color:#1f4fe0}.st.away{color:var(--bad)}
 .rank{list-style:none;margin:0 0 16px;padding:0;text-align:left;min-width:min(260px,100%)}
-.rank li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid #e6e8ec;font-size:17px}
+.rank li{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--sline);font-size:17px}
 .rank li.me{font-weight:800}
 .rank .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank .p{font-variant-numeric:tabular-nums;font-weight:800}
@@ -192,6 +204,38 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
 <section class="pl" id="onl" hidden aria-label="Partie en ligne">
   <div class="plh"><h2>Partie en ligne</h2><span class="net" id="net"></span></div>
   <div id="onlBody"></div>
+</section>
+<style>
+.learn{line-height:1.6}
+.learn h2{font-size:clamp(24px,4vw,32px);line-height:1.1;text-wrap:balance}
+.learn h3{font-size:19px;margin:22px 0 4px}
+.learn p{max-width:68ch;margin:8px 0}
+.demo{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;margin:12px 0;padding:12px 16px;border-radius:12px;background:var(--sbg);font:700 30px/1.1 "Times New Roman",Georgia,serif}
+.demo small{font:400 13px Rubik,system-ui,sans-serif;color:var(--muted);display:block}
+#myfx{margin:14px 0;padding:14px;border-radius:14px;background:light-dark(#f2f4f7,#2a2e36)}
+.fxb{display:grid;gap:8px;margin:10px 0}.fxb.on{max-width:330px;margin:12px auto;text-align:left}
+.fxr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.fxt{height:14px;border-radius:7px;background:var(--sline);overflow:hidden}.fxt i{display:block;height:100%;border-radius:7px}
+.fxt .cong{background:#18a058}.fxt .neutre{background:#8c9099}.fxt .incong{background:#e3161b}
+.fxv{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.fx{font-size:48px;font-weight:800;line-height:1;margin:6px 0 0;color:#e3161b}
+@media(max-width:480px){.fxr{grid-template-columns:minmax(0,1fr) auto}.fxt{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="pl learn" id="learn" aria-labelledby="learnT">
+  <h2 id="learnT">L'effet Stroop : pourquoi c'est si dur ?</h2>
+  <p>Essaie de dire la couleur de ces trois mots, sans les lire :</p>
+  <div class="demo"><span style="color:#e01e1e">Rouge<small>facile</small></span><span style="color:#14a86a">XXXX<small>facile</small></span><span style="color:#0a3fd6">Jaune<small>dur !</small></span></div>
+  <p>Le troisième freine tout le monde. C'est l'<b>effet Stroop</b>, décrit en 1935 par le psychologue américain John Ridley Stroop : on met plus de temps, et on se trompe plus souvent, quand le mot écrit contredit la couleur de l'encre.</p>
+  <div id="myfx"></div>
+  <button class="btn" id="measBtn" type="button">Mesurer mon effet Stroop · 1 minute</button>
+  <h3>La lecture est trop rapide</h3>
+  <p>Quand on sait bien lire, lire un mot devient automatique : impossible de s'en empêcher. Nommer une couleur, au contraire, demande un petit effort. Quand le mot dit « jaune » et que l'encre est bleue, les deux réponses arrivent en même temps dans la tête, et il faut bloquer la mauvaise. Ce tri prend du temps : c'est ce que le jeu mesure.</p>
+  <h3>Le cerveau fait l'arbitre</h3>
+  <p>Ce travail de tri est fait surtout par l'avant du cerveau, les zones qui gèrent l'attention et le contrôle de soi. C'est pour ça que le test de Stroop sert depuis longtemps aux psychologues et aux neurologues pour évaluer l'attention, et qu'on le retrouve dans beaucoup d'études sur la fatigue, le stress ou le vieillissement.</p>
+  <h3>Et le mode inversé ?</h3>
+  <p>Lire le mot sans se laisser distraire par la couleur, c'est beaucoup plus facile : la couleur ne « s'impose » pas comme un mot écrit. Ce qui rend le mode inversé piégeur, c'est surtout de <b>changer de règle</b> au dernier moment. Le cerveau doit garder les deux consignes en tête et basculer de l'une à l'autre.</p>
+  <h3>Peut-on s'améliorer ?</h3>
+  <p>Un peu, avec l'entraînement : on devient plus rapide pour bloquer le mot. Mais l'effet ne disparaît presque jamais, parce qu'on ne peut pas désapprendre à lire. Une astuce : fixe le bas des lettres ou plisse un peu les yeux, le mot devient moins lisible et la couleur ressort mieux.</p>
 </section>
 <p class="note">Le jeu se joue uniquement à la voix. Il faut Chrome ou Edge sur ordinateur ou Android, ou l'app Claude pour ordinateur. Autorise le micro quand on te le demande. Bloqué sur un mot ? Dis « passe » ou « suivant » pour le sauter.</p>
 </div>
@@ -210,16 +254,22 @@ let ok=0,bonus=0,skips=0,streak=0,bestStreak=0,nPick=0,times=[],errBy={},shownAt
 // ---------- réglages ----------
 // teintes choisies pour rester distinctes aussi avec un daltonisme rouge-vert (simulation protan/deutan)
 const ALLC={bleu:'#0a3fd6',noir:'#121212',jaune:'#fff200',rouge:'#e01e1e',rose:'#ffa3e0',marron:'#5e3415',gris:'#7d828a',violet:'#b45be6',vert:'#14a86a',orange:'#ff7f0a',blanc:'#ffffff'};
-const LIGHT=['blanc','jaune','rose']; // couleurs claires : contour sombre pour les voir sur l'écran blanc
-const SETS={facile:['bleu','noir','jaune','rouge'],tout:Object.keys(ALLC),dfacile:['bleu','noir','blanc','jaune'],dtout:['noir','blanc','jaune','rouge','gris','violet']};
-const LV={facile:'Facile',normal:'Normal',difficile:'Difficile'};
-let cfg={dur:30,lvl:'normal',dalto:false,sd:false,snd:true};
+const LIGHT=['blanc','jaune','rose'],DARK=['noir','marron','bleu']; // contour selon le thème // couleurs claires : contour sombre pour les voir sur l'écran blanc
+// listes rangées dans l'ordre d'ajout (facile = les 4 premières, progressif = on avance dans la liste)
+const SETS={'':['bleu','noir','jaune','rouge','blanc','vert','rose','gris','orange','marron','violet'],
+  rv:['noir','blanc','jaune','rouge','violet','gris'],     // daltonisme rouge-vert (protanopie, deutéranopie)
+  bj:['noir','rouge','rose','vert','blanc','marron','gris']}; // daltonisme bleu-jaune (tritanopie)
+const LV={facile:'Facile',normal:'Normal',progressif:'Progressif',difficile:'Difficile'};
+const DT={'':'',rv:'daltonien rouge-vert',bj:'daltonien bleu-jaune'};
+let cfg={dur:30,lvl:'normal',dalto:'',sd:false,snd:true,inv:false};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('stroop-cfg')||'{}'))}catch(e){}
-if(![30,60,90].includes(+cfg.dur))cfg.dur=30;if(!LV[cfg.lvl])cfg.lvl='normal';
+if(![30,60,90].includes(+cfg.dur))cfg.dur=30;if(!LV[cfg.lvl])cfg.lvl='normal';if(cfg.dalto===true)cfg.dalto='rv';if(!(cfg.dalto in DT))cfg.dalto='';cfg.inv=!!cfg.inv;
 let PAL=[];
-const palOf=(lvl,dalto)=>SETS[(dalto?'d':'')+(lvl==='facile'?'facile':'tout')].map(n=>({n,c:ALLC[n]}));
-const rkey=()=>(cfg.sd?'ms':cfg.dur)+'-'+cfg.lvl+(cfg.dalto?'-d':'');
-const rlabel=()=>(cfg.sd?'mort subite':cfg.dur+' s')+' · '+LV[cfg.lvl].toLowerCase()+(cfg.dalto?' · daltonien':'');
+const palOf=(lvl,dalto)=>{const l=SETS[dalto===true?'rv':dalto||'']||SETS[''];return(lvl==='facile'?l.slice(0,4):l).map(n=>({n,c:ALLC[n]}))};
+// progressif : 4 couleurs, puis une de plus tous les 10 mots passés
+const palAt=(pal,lvl,i)=>lvl==='progressif'?pal.slice(0,Math.min(pal.length,4+Math.floor(i/10))):pal;
+const rkey=()=>(cfg.sd?'ms':cfg.dur)+'-'+cfg.lvl+(cfg.dalto==='rv'?'-d':cfg.dalto==='bj'?'-b':'')+(cfg.inv?'-i':'');
+const rlabel=()=>(cfg.sd?'mort subite':cfg.dur+' s')+' · '+LV[cfg.lvl].toLowerCase()+(cfg.dalto?' · '+DT[cfg.dalto]:'')+(cfg.inv?' · inversé':'');
 
 // joueurs et scores, gardés dans ce navigateur
 const PK='stroop-players',CK='stroop-current';
@@ -280,11 +330,11 @@ function applyCfg(fromHost){
   dur=cfg.dur;PAL=palOf(cfg.lvl,cfg.dalto);
   const pr=(id,f)=>{for(const c of $(id).children)c.setAttribute('aria-pressed',f(c))};
   pr('durs',c=>+c.dataset.d===cfg.dur);pr('lvls',c=>c.dataset.v===cfg.lvl);pr('sds',c=>(c.dataset.v==='1')===cfg.sd);
-  $('dalto').setAttribute('aria-pressed',cfg.dalto);$('snd').setAttribute('aria-pressed',cfg.snd);
+  pr('daltos',c=>c.dataset.v===cfg.dalto);$('inv').setAttribute('aria-pressed',cfg.inv);$('snd').setAttribute('aria-pressed',cfg.snd);
   $('durs').classList.toggle('off',cfg.sd);
   $('timeLbl').textContent=cfg.sd?'Temps écoulé':'Temps';
   if(phase==='idle')$('time').textContent=cfg.sd?0:dur;
-  $('cfgHint').innerHTML=`Couleurs : ${PAL.map(x=>`<span class="sw" style="background:${x.c}"></span>${x.n}`).join(' ')}<br>`+(cfg.sd?'Mort subite : la partie s\'arrête à la première erreur.':'Chaque erreur coûte 2 secondes.')+' Une série de 5 bonnes réponses d\'affilée donne 1 point bonus.';
+  $('cfgHint').innerHTML=`Couleurs : ${PAL.map(x=>`<span class="sw" style="background:${x.c}"></span>${x.n}`).join(' ')}<br>`+(cfg.lvl==='progressif'?'Progressif : on commence avec les 4 premières, puis une couleur de plus tous les 10 mots. ':'')+(cfg.inv?'Inversé : quand « Lis le mot » s\'affiche, dis le mot écrit, pas sa couleur. ':'')+(cfg.sd?'Mort subite : la partie s\'arrête à la première erreur.':'Chaque erreur coûte 2 secondes.')+' Une série de 5 bonnes réponses d\'affilée donne 1 point bonus.';
   if(!fromHost)try{localStorage.setItem('stroop-cfg',JSON.stringify(cfg))}catch(e){}
   render();
 }
@@ -293,12 +343,13 @@ function setCfg(k,v){
   if(party)return hint('Les réglages sont bloqués pendant la soirée.',true);
   if(mode==='online'&&room){if(!room.host)return ohint("C'est l'hôte qui choisit les réglages.",true);if(hostSt.phase==='play')return}
   cfg[k]=v;applyCfg();
-  if(mode==='online'&&room&&room.host){Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});publishState(true)}
+  if(mode==='online'&&room&&room.host){Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv});publishState(true)}
 }
 $('durs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&!cfg.sd)setCfg('dur',+b.dataset.d)});
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('lvl',b.dataset.v)});
 $('sds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('sd',b.dataset.v==='1')});
-$('dalto').addEventListener('click',()=>setCfg('dalto',!cfg.dalto));
+$('daltos').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('dalto',b.dataset.v)});
+$('inv').addEventListener('click',()=>setCfg('inv',!cfg.inv));
 $('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;applyCfg(mode==='online'&&room&&!room.host);if(cfg.snd){unlockAudio();SND.ok()}});
 $('mtest').addEventListener('click',()=>micTest());
 
@@ -342,25 +393,27 @@ function handle(text,final){
 // contraste entre deux couleurs (pour le fond du niveau difficile)
 const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-function wordHTML(w,ink,hard){
-  const txt=w[0].toUpperCase()+w.slice(1),cls='word'+(LIGHT.includes(ink)?' lt':''),st=`color:${ALLC[ink]}`;
-  if(!hard)return `<div class="${cls}" style="${st}">${txt}</div>`;
+function wordHTML(w,ink,hard,cue){
+  const txt=w[0].toUpperCase()+w.slice(1),cls='word'+(LIGHT.includes(ink)?' lt':DARK.includes(ink)?' dk':''),st=`color:${ALLC[ink]}`;
+  const cu=cue===undefined?'':cue?'<div class="cue inv">📖 Lis le mot</div>':'<div class="cue">🎨 Dis la couleur</div>';
+  if(!hard)return cu+`<div class="${cls}" style="${st}">${txt}</div>`;
   // difficile : un fond d'une autre couleur, une taille et une place au hasard, et le mot qui bouge
   const bgs=Object.entries(ALLC).filter(([n,c])=>n!==ink&&n!==w&&contrast(ALLC[ink],c)>=2);
   const bg=bgs.length?bgs[Math.random()*bgs.length|0][1]:'#fff',R=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);
-  return `<div class="hard" style="--x:${R(-9,9)}%;--y:${R(-28,28)}%;--s:${R(.65,1)};--dx:${R(-14,14)}px;--dy:${R(-14,14)}px"><div class="${cls}" style="${st};background:${bg}">${txt}</div></div>`;
+  return cu+`<div class="hard" style="--x:${R(-9,9)}%;--y:${R(-28,28)}%;--s:${R(.65,1)};--dx:${R(-14,14)}px;--dy:${R(-14,14)}px"><div class="${cls}" style="${st};background:${bg}">${txt}</div></div>`;
 }
 // le n-ième mot d'une suite (pour regarder un autre joueur en ligne) : même tirage que pick()
-function seqAt(seed,n,pal){const r=rng(seed);let c=null;for(let i=0;i<=n;i++){let w,k;do{w=pal[r()*pal.length|0];k=pal[r()*pal.length|0]}while(w===k||(c&&(w.n===c.w||k.n===c.ink)));c={w:w.n,ink:k.n}}return c}
+function draw(r,pal,prev,inv){let w,k;do{w=pal[r()*pal.length|0];k=pal[r()*pal.length|0]}while(w===k||(prev&&(w.n===prev.w||k.n===prev.ink)));const iv=inv?r()<.3:false;return{w:w.n,ink:k.n,inv:iv,target:iv?w.n:k.n}}
+function seqAt(seed,n,S){const r=rng(seed),pal=palOf(S.lvl,S.dalto);let c=null;for(let i=0;i<=n;i++)c=draw(r,palAt(pal,S.lvl,i),c,!!S.inv);return c}
 
 function pick(){
-  let w,k;
-  do{w=PAL[rnd()*PAL.length|0];k=PAL[rnd()*PAL.length|0]}while(w===k||(cur&&(w.n===cur.w||k.n===cur.ink)));
-  cur={w:w.n,ink:k.n};nPick++;shownAt=performance.now();
-  stage.innerHTML=wordHTML(w.n,k.n,cfg.lvl==='difficile')+'<div class="mark" id="mark"></div>';
+  if(meas)return measPick();
+  const pal=palAt(PAL,cfg.lvl,nPick),grew=cfg.lvl==='progressif'&&nPick>0&&pal.length>palAt(PAL,cfg.lvl,nPick-1).length;
+  cur=draw(rnd,pal,cur,cfg.inv);nPick++;shownAt=performance.now();
+  stage.innerHTML=(grew?`<p class="newc"><span class="sw" style="background:${pal[pal.length-1].c}"></span>Nouvelle couleur : ${pal[pal.length-1].n}</p>`:'')+wordHTML(cur.w,cur.ink,cfg.lvl==='difficile',cfg.inv?cur.inv:undefined)+'<div class="mark" id="mark"></div>';
 }
 function flash(kind){const m=$('mark');if(!m)return;
-  m.textContent={skip:'↷',ok:'✓',bonus:'✓ +1',bad:cfg.sd?'✗':'✗ −2 s'}[kind];m.style.color=kind==='bad'?'#e3161b':kind==='bonus'?'#18a058':'#9aa0aa';m.classList.toggle('sm',kind==='bad'&&!cfg.sd||kind==='bonus');m.classList.add('on');
+  m.textContent={skip:'↷',ok:'✓',bonus:'✓ +1',bad:cfg.sd?'✗':'✗ −2 s'}[kind];m.style.color=kind==='bad'?'#e3161b':kind==='bonus'?'#18a058':'var(--smute)';m.classList.toggle('sm',kind==='bad'&&!cfg.sd||kind==='bonus');m.classList.add('on');
   if(kind==='bad'){const w=stage.querySelector('.word');if(w){w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}}
   setTimeout(()=>m.classList.remove('on'),kind==='bad'||kind==='bonus'?500:180)}
 
@@ -368,13 +421,17 @@ const sendSc=()=>{if(mode==='online'&&room)send({t:'sc',score,errs,n:nPick})};
 function answer(n){
   if(phase==='test')return testHit(n);
   if(phase!=='running'||!cur)return;
-  if(n==='passe'){skips++;streak=0;pick();flash('skip');SND.skip()}
-  else if(n===cur.ink){
+  if(n==='passe'){skips++;streak=0;if(defi)defi.pen+=5;if(meas&&++meas.i>=meas.list.length)return end('done');pick();flash('skip');SND.skip()}
+  else if(meas&&n===cur.target){meas.rt[cur.type].push(performance.now()-shownAt);SND.ok();if(++meas.i>=meas.list.length)return end('done');pick();flash('ok')}
+  else if(n===cur.target){
     ok++;score++;streak++;times.push(performance.now()-shownAt);bestStreak=Math.max(bestStreak,streak);
     const b=streak%5===0;if(b){score++;bonus++}
-    $('score').textContent=score;pick();flash(b?'bonus':'ok');b?SND.bonus():SND.ok();
+    if(defi){$('score').textContent=ok+'/'+DEFI_N;$('bar').style.width=ok/DEFI_N*100+'%';if(ok>=DEFI_N){SND.ok();return end('done')}}else $('score').textContent=score;
+    pick();flash(b?'bonus':'ok');b?SND.bonus():SND.ok();
   }else{
-    errs++;streak=0;errBy[cur.ink]=(errBy[cur.ink]||0)+1;$('err').textContent=errs;flash('bad');SND.bad();
+    errs++;streak=0;errBy[cur.target]=(errBy[cur.target]||0)+1;$('err').textContent=errs;flash('bad');SND.bad();
+    if(defi)defi.pen+=2;
+    if(meas){meas.err[cur.type]++;return}
     if(cfg.sd){sendSc();return end('done')}
     tEnd-=2000;
   }
@@ -383,6 +440,8 @@ function answer(n){
 
 function tick(){
   const now=performance.now();
+  if(meas)return;
+  if(defi){$('time').textContent=((now-t0)/1000+defi.pen).toFixed(1).replace('.',',');if(now-t0>600000)end('aborted');return}
   if(cfg.sd){const el=(now-t0)/1000;$('time').textContent=Math.floor(el);if(el>=300)end('done');return}
   const left=Math.max(0,tEnd-now),s=Math.ceil(left/1000);
   if(s!==lastSec){lastSec=s;if(s<=3&&s>0)SND.tick()}
@@ -394,7 +453,7 @@ function countdown(n){
   if(phase!=='countdown')return;
   if(n===0){SND.go();phase='running';t0=performance.now();tEnd=t0+dur*1000;lastSec=null;pick();clearInterval(raf);raf=setInterval(tick,100);tick();return}
   SND.count();
-  stage.innerHTML=`<div class="word" style="color:#14161a">${n}</div><p class="msg">Prépare-toi à parler…</p>`;
+  stage.innerHTML=`<div class="word" style="color:var(--sink)">${n}</div><p class="msg">Prépare-toi à parler…</p>`;
   setTimeout(()=>countdown(n-1),800);
 }
 
@@ -423,9 +482,9 @@ function openMic(okFn){
   if(!mic){showError(micReady?'unavailable':'loading');return}
   if(mic.blocked){showError(mic.blocked);return}
   heard('');phase='waiting';stopB.style.display='block';
-  stage.innerHTML=`<div class="word" style="color:#14161a;font-size:72px">🎙</div><p class="msg">Ouverture du micro… Autorise-le si on te le demande.</p>`;
+  stage.innerHTML=`<div class="word" style="color:var(--sink);font-size:72px">🎙</div><p class="msg">Ouverture du micro… Autorise-le si on te le demande.</p>`;
   mic.start().then(()=>{if(phase==='waiting')okFn()})
-    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';const c=e&&e.code;if(c==='stopped'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}showError(c)});
+    .catch(e=>{if(phase!=='waiting')return;phase='idle';stopB.style.display='none';if(defi){defi=null;defiRestore()}if(meas){meas=null;defiRestore()}const c=e&&e.code;if(c==='stopped'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}showError(c)});
 }
 function start(){rnd=Math.random;resetRound();openMic(()=>{phase='countdown';countdown(3)})}
 function beginRound(seed){if(room){room.lastEnd=null;room.lastStats=''}rnd=rng(seed);resetRound();heard('');phase='countdown';stopB.style.display='block';countdown(3)}
@@ -446,7 +505,7 @@ function testHit(n){if(n!=='passe'){testSeen[n]=true;drawTest()}}
 function statsHTML(){
   const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length/1000).toFixed(2).replace('.',','):'–';
   const worst=Object.entries(errBy).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,n])=>`<span class="sw" style="background:${ALLC[c]}"></span>${c} (${n})`).join(', ');
-  return `<p class="stats">${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''}${bonus?` · +${bonus} bonus`:''} · ${errs} erreur${errs>1?'s':''}${skips?` · ${skips} passé${skips>1?'s':''}`:''}<br>Temps moyen : <b>${avg} s</b> par mot · meilleure série : <b>${bestStreak}</b>${worst?`<br>Encre la plus piégeuse : ${worst}`:''}</p>`;
+  return `<p class="stats">${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''}${bonus?` · +${bonus} bonus`:''} · ${errs} erreur${errs>1?'s':''}${skips?` · ${skips} passé${skips>1?'s':''}`:''}<br>Temps moyen : <b>${avg} s</b> par mot · meilleure série : <b>${bestStreak}</b>${worst?`<br>Le plus piégeux : ${worst}`:''}</p>`;
 }
 function histHTML(a){const mx=Math.max(...a,1);return `<div class="hist" role="img" aria-label="Tes dernières parties : ${a.join(', ')}">${a.map((v,i)=>`<i style="height:${Math.max(6,v/mx*100)}%"${i===a.length-1?' class="last"':''}></i>`).join('')}</div><p class="lbl" style="margin:2px 0 10px">Tes ${a.length} dernières parties</p>`}
 
@@ -456,6 +515,8 @@ function end(how){
   const was=phase;phase='idle';clearInterval(raf);stopB.style.display='none';stopB.textContent='Arrêter';
   if(mic&&!(party&&how!=='lost'&&mode==='local'))mic.stop();
   if(was==='test'){if(mode==='online')onlineStage();else stage.innerHTML=introHTML;return}
+  if(defi){if(how==='done')SND.end();return defiEnd(how)}
+  if(meas){if(how==='done')SND.end();return measEnd(how)}
   if(how==='done'&&was==='running')SND.end();
   if(how==='done'){if(!cfg.sd){$('bar').style.width='0%';$('time').textContent=0}}
   if(mode==='online'){
@@ -472,6 +533,108 @@ function end(how){
   else if(how==='done'&&players.length>1)rec+='<p class="msg" style="margin:0 auto 10px">Touche le joueur suivant dans la liste, puis Encore.</p>';
   const head=how==='done'?'':`<p class="msg${how==='lost'?' err':''}" style="margin:0 auto 10px">${how==='lost'?why.lost:'Partie arrêtée.'}</p>`;
   stage.innerHTML=head+(how==='aborted'&&!score&&!errs?'':`<p class="res">${m?esc(m.name)+'<br>':''}<b>${score}</b>point${score>1?'s':''}${how==='done'?(cfg.sd?' en mort subite':` en ${dur} s`):''}</p>`+statsHTML())+rec+hist+`<button class="cta" id="go">Encore</button>`;
+}
+
+// ---------- défi du jour : 20 mots, la même suite pour tout le monde chaque jour, le plus rapide gagne ----------
+const DEFI_N=20;
+let defi=null,cfgSave=null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayLabel=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+const seedOf=k=>{let h=2166136261;for(const c of 'stroop-'+k)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const fmt=t=>t.toFixed(2).replace('.',',')+' s';
+// meilleur temps du jour : par joueur, ou pour l'invité
+function defiGet(m){const k=today();let d=m?m.defi:null;if(!m){try{d=JSON.parse(localStorage.getItem('stroop-defi')||'null')}catch(e){}}return d&&d.date===k?d:{date:k,best:0,tries:0,errs:0}}
+function defiPut(m,d){if(m){m.defi=d;save()}else try{localStorage.setItem('stroop-defi',JSON.stringify(d))}catch(e){}}
+function defiIntro(){
+  if(phase!=='idle'||party)return;
+  const m=me(),d=defiGet(m);
+  stage.innerHTML=`<p class="res" style="margin-bottom:6px">🏁 Défi du jour</p><p class="lbl" style="margin:0">${dayLabel(today())}</p><p class="msg">20 mots, la même suite pour tout le monde aujourd'hui. Va le plus vite possible ! Chaque erreur ajoute 2 s, et dire « passe » ajoute 5 s.</p>${d.best?`<p class="msg">${m?esc(m.name)+' : t':'T'}on meilleur temps : <b>${fmt(d.best)}</b> (${d.tries} essai${d.tries>1?'s':''})</p>`:''}<p style="margin:14px 0 0"><button class="cta sm" id="defiGo">C'est parti</button></p><p><button class="mini" id="defiBack">Retour</button></p>`;
+}
+function defiStart(){
+  if(phase!=='idle')return;
+  cfgSave={...cfg};Object.assign(cfg,{lvl:'normal',inv:false,sd:false});PAL=palOf('normal',cfg.dalto);
+  defi={date:today(),pen:0};rnd=rng(seedOf(defi.date+(cfg.dalto||'')));resetRound();
+  $('timeLbl').textContent='Chrono';$('time').textContent='0,0';$('score').textContent='0/'+DEFI_N;$('bar').style.width='0%';
+  openMic(()=>{phase='countdown';countdown(3)});
+}
+function defiRestore(){if(cfgSave){Object.assign(cfg,cfgSave);cfgSave=null;applyCfg(true)}}
+function defiEnd(how){
+  const d0=defi;defi=null;
+  const t=(performance.now()-t0)/1000+d0.pen;defiRestore();
+  if(how!=='done'||ok<DEFI_N){stage.innerHTML=`<p class="res">Défi arrêté</p>${how==='lost'?`<p class="msg err">${why.lost}</p>`:''}<p style="margin:14px 0 0"><button class="cta sm" id="defiGo">Réessayer</button></p><p><button class="mini" id="defiBack">Retour</button></p>`;return}
+  const m=me(),d=defiGet(m),first=!d.best,rec=!d.best||t<d.best;
+  d.tries++;if(rec){d.best=+t.toFixed(2);d.errs=errs}defiPut(m,d);
+  // classement du jour sur ce téléphone
+  const k=today(),rows=players.filter(p=>p.defi&&p.defi.date===k&&p.defi.best).sort((a,b)=>a.defi.best-b.defi.best);
+  const share=`Défi Stroop du ${dayLabel(k)} : ${fmt(d.best)} ⏱️ (${d.errs} erreur${d.errs>1?'s':''}). Fais mieux que moi !`;
+  defiShareText=share;
+  stage.innerHTML=`<p class="res">${m?esc(m.name)+'<br>':''}<b>${fmt(t)}</b>pour 20 mots</p><p class="stats">${errs} erreur${errs>1?'s':''} (+${errs*2} s)${skips?` · ${skips} passé${skips>1?'s':''} (+${skips*5} s)`:''}<br>${rec&&!first?'<b>Nouveau meilleur temps du jour !</b>':first?'Premier essai du jour.':`Ton meilleur temps reste ${fmt(d.best)}.`}</p>`
+    +(rows.length>1?`<ol class="rank">${rows.map((p,i)=>`<li${p.id===curId?' class="me"':''}><span>${i+1}.</span><span class="n">${esc(p.name)}</span><span class="p">${fmt(p.defi.best)}</span></li>`).join('')}</ol>`:'')
+    +`<p class="row2" style="justify-content:center"><button class="cta sm" id="defiShare">Partager mon temps</button></p><p class="row2" style="justify-content:center"><button class="mini" id="defiGo">Réessayer</button><button class="mini" id="defiBack">Retour</button></p><p class="lbl" id="defiMsg"></p>`;
+}
+let defiShareText='';
+function defiShare(){
+  const url=location.origin+location.pathname+'?defi',txt=defiShareText;
+  const msg=t=>{const e=$('defiMsg');if(e)e.textContent=t};
+  if(navigator.share)navigator.share({title:'Défi Stroop',text:txt,url}).catch(()=>{});
+  else navigator.clipboard.writeText(txt+' '+url).then(()=>msg('Copié ! Colle-le dans un message.')).catch(()=>msg(txt+' '+url));
+}
+
+// ---------- mesure de l'effet Stroop : 24 mots, 3 sortes ----------
+// concordant (le mot = l'encre), neutre (XXXX en couleur), contradictoire (le mot ≠ l'encre)
+const MEAS_N=8,MT={cong:'Le mot et l\'encre sont pareils',neutre:'Pas de mot (XXXX)',incong:'Le mot contredit l\'encre'};
+let meas=null;
+const med=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+function measList(pal){
+  const L=[];
+  for(const type of ['cong','neutre','incong'])for(let i=0;i<MEAS_N;i++){const k=pal[i%pal.length];let w=k;if(type==='incong'){const o=pal.filter(x=>x!==k);w=o[Math.random()*o.length|0]}L.push({type,ink:k.n,w:type==='neutre'?null:w.n})}
+  // mélange, sans la même encre deux fois de suite
+  for(let t=0;t<500;t++){
+    const rest=[...L],out=[];
+    while(rest.length){
+      const prev=out.length?out[out.length-1].ink:null,cnt={};rest.forEach(x=>cnt[x.ink]=(cnt[x.ink]||0)+1);
+      const ok=rest.filter(x=>x.ink!==prev);if(!ok.length)break;
+      const mx=Math.max(...ok.map(x=>cnt[x.ink])),top=ok.filter(x=>cnt[x.ink]===mx||Math.random()<.5);
+      const x=top[Math.random()*top.length|0];out.push(x);rest.splice(rest.indexOf(x),1);
+    }
+    if(out.length===L.length)return out;
+  }
+  return L;
+}
+function measStart(){
+  if(phase!=='idle'||party||mode!=='local')return;
+  cfgSave={...cfg};Object.assign(cfg,{lvl:'normal',inv:false,sd:false});
+  meas={list:measList(palOf('facile',cfg.dalto)),i:0,rt:{cong:[],neutre:[],incong:[]},err:{cong:0,neutre:0,incong:0}};
+  resetRound();$('timeLbl').textContent='Mot';$('time').textContent='0/'+meas.list.length;$('bar').style.width='0%';
+  $('right').scrollIntoView({behavior:'smooth',block:'center'});
+  openMic(()=>{phase='countdown';countdown(3)});
+}
+function measPick(){
+  const t=meas.list[meas.i];
+  cur={w:t.w||'x',ink:t.ink,inv:false,target:t.ink,type:t.type};nPick++;shownAt=performance.now();
+  $('time').textContent=meas.i+1+'/'+meas.list.length;$('bar').style.width=meas.i/meas.list.length*100+'%';
+  const cls='word'+(LIGHT.includes(t.ink)?' lt':DARK.includes(t.ink)?' dk':'');
+  stage.innerHTML=`<div class="${cls}" style="color:${ALLC[t.ink]}">${t.w?t.w[0].toUpperCase()+t.w.slice(1):'XXXX'}</div><div class="mark" id="mark"></div>`;
+}
+function measEnd(how){
+  const m0=meas;meas=null;defiRestore();
+  if(how!=='done'){stage.innerHTML=`<p class="res">Mesure arrêtée</p>${how==='lost'?`<p class="msg err">${why.lost}</p>`:''}<p style="margin:14px 0 0"><button class="cta sm" id="measGo">Recommencer</button></p><p><button class="mini" id="defiBack">Retour</button></p>`;return}
+  const r={date:today(),who:me()?me().name:'',cong:med(m0.rt.cong),neutre:med(m0.rt.neutre),incong:med(m0.rt.incong),err:m0.err};
+  try{localStorage.setItem('stroop-mesure',JSON.stringify(r))}catch(e){}const d=Math.round(r.incong-r.cong);
+  stage.innerHTML=`<p class="res" style="margin-bottom:6px">Ton effet Stroop</p><p class="fx">${d>=0?'+':'−'}${Math.abs(d)} ms</p><p class="msg" style="margin-top:4px">${d>=0?'de plus':'de moins'} par mot quand le mot contredit l'encre.</p>${fxBars(r,true)}<p style="margin:12px 0 0"><button class="mini" id="measSee">Comprendre ces chiffres</button> <button class="mini" id="defiBack">Retour</button></p>`;
+  renderLearn();
+}
+function fxBars(r,onScreen){
+  const mx=Math.max(r.cong,r.neutre,r.incong,1);
+  return `<div class="fxb${onScreen?' on':''}">${['cong','neutre','incong'].map(k=>`<div class="fxr"><span class="fxl">${MT[k]}</span><span class="fxt"><i class="${k}" style="width:${Math.max(4,r[k]/mx*100)}%"></i></span><span class="fxv">${(r[k]/1000).toFixed(2).replace('.',',')} s</span></div>`).join('')}</div>`;
+}
+function renderLearn(){
+  const B=$('myfx');if(!B)return;let r=null;try{r=JSON.parse(localStorage.getItem('stroop-mesure')||'null')}catch(e){}
+  if(!r||!r.incong){B.innerHTML=`<p>Tu n'as pas encore mesuré ton effet Stroop. Ça prend une minute : 24 mots, et tu dis la couleur de chacun.</p>`;return}
+  const fx=Math.round(r.incong-r.cong),nb=Math.round(r.neutre-r.cong),e=r.err||{};
+  B.innerHTML=`<p class="lbl2" style="margin:0">Ta dernière mesure${r.who?' ('+esc(r.who)+')':''}, le ${dayLabel(r.date)} · temps médian pour dire la couleur</p>${fxBars(r,false)}
+    <p>Quand le mot contredit l'encre, tu mets <b>${Math.abs(fx)} ms ${fx>=0?'de plus':'de moins'}</b> que quand ils sont pareils${fx>0?` : c'est ton effet Stroop, environ ${Math.round(fx/Math.max(r.cong,1)*100)} % de temps en plus.`:'. Rare ! Refais la mesure pour voir si ça se confirme.'}${(e.incong||0)>(e.cong||0)?` Tu as aussi fait plus d'erreurs avec les mots contradictoires (${e.incong} contre ${e.cong||0}).`:''}</p>
+    <p class="lbl2">Le micro ajoute un délai, à peu près le même pour chaque mot : les temps sont plus longs qu'en laboratoire, mais l'écart entre les lignes reste parlant. Avec ces XXXX, on voit aussi ce que coûte un mot qui n'aide pas (${nb>=0?'+':''}${nb} ms).</p>`;
 }
 
 // ---------- soirée : chacun son tour, le jeu enchaîne tout seul ----------
@@ -525,7 +688,7 @@ function partyTurn(){
   if(party.i>=party.order.length)return partyEnd();
   const t=party.order[party.i];curId=t.id;save();render();renderParty();
   let n=5;SND.go();
-  const draw=()=>{stage.innerHTML=`<p class="lbl" style="margin:0">Tour ${party.i+1} sur ${party.order.length}${party.rounds>1?` · manche ${t.r}`:''}</p><p class="res" style="margin:4px 0 6px">Au tour de</p><div class="word" style="color:#14161a;font-family:Rubik,system-ui,sans-serif;font-size:clamp(40px,9vw,72px)">${esc(pname(t.id))} !</div><p class="msg">Passe-lui le téléphone. Ça commence dans <b>${n}</b> s…</p><p class="row2" style="justify-content:center"><button class="mini" data-p2="pause">Pause</button><button class="mini" data-p2="skip">Passer son tour</button></p>`};
+  const draw=()=>{stage.innerHTML=`<p class="lbl" style="margin:0">Tour ${party.i+1} sur ${party.order.length}${party.rounds>1?` · manche ${t.r}`:''}</p><p class="res" style="margin:4px 0 6px">Au tour de</p><div class="word" style="color:var(--sink);font-family:Rubik,system-ui,sans-serif;font-size:clamp(40px,9vw,72px)">${esc(pname(t.id))} !</div><p class="msg">Passe-lui le téléphone. Ça commence dans <b>${n}</b> s…</p><p class="row2" style="justify-content:center"><button class="mini" data-p2="pause">Pause</button><button class="mini" data-p2="skip">Passer son tour</button></p>`};
   draw();
   partyT=setInterval(()=>{n--;if(n>0){draw();SND.tick()}else{clearPartyT();if(phase==='between'){rnd=Math.random;resetRound();phase='countdown';stopB.style.display='block';countdown(3)}}},1000);
 }
@@ -571,18 +734,33 @@ function partyEnd(){
 }
 // une soirée interrompue (page rechargée) peut reprendre
 if(party&&mode==='local'){stage.innerHTML=`<p class="res">Soirée en cours</p><p class="msg">Tour ${party.i+1} sur ${party.order.length}. C'est au tour de <b>${esc(pname(party.order[party.i].id))}</b>.</p><p style="margin:14px 0 0"><button class="cta sm" data-p2="reopen">Reprendre la soirée</button></p><p><button class="mini" data-p2="end">Voir le classement et arrêter</button></p>`}
-renderParty();
+renderParty();renderLearn();$('measBtn').addEventListener('click',measStart);
+if(!party&&new URLSearchParams(location.search).has('defi'))defiIntro();
 
 stage.addEventListener('click',e=>{
   const p2=e.target.closest('[data-p2]');if(p2)return partyAct(p2.dataset.p2);
   const a=e.target.closest('[data-a]');if(a)return onlineAct(a.dataset.a);
-  if(e.target.id==='go'){if(mode==='online')onlineStage();else if(!party)start()}
+  const id=e.target.id;
+  if(id==='go'){if(mode==='online')onlineStage();else if(!party)start()}
+  else if(id==='defiBtn')defiIntro();else if(id==='defiGo')defiStart();else if(id==='defiShare')defiShare();
+  else if(id==='defiBack'&&phase==='idle')stage.innerHTML=introHTML;
+  else if(id==='measGo')measStart();else if(id==='measSee')$('learn').scrollIntoView({behavior:'smooth'});
 });
 // ---------- partie en ligne : un relais public (MQTT) fait passer les messages ----------
 // L'hôte tient l'état de la partie et le publie ; les invités lui envoient leurs actions.
 const BROKER=window.STROOP_BROKER||'wss://broker.emqx.io:8084/mqtt';
 const LIB=window.STROOP_MQTT_LIB||'https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js';
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const QRLIB=window.STROOP_QR_LIB||'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+let qrP=null;
+// QR code du lien d'invitation (dessiné en SVG, gardé en mémoire)
+function qrSvg(){
+  if(!room)return '';if(room.qr)return room.qr;
+  if(!qrP)qrP=new Promise((res,rej)=>{if(window.qrcode)return res();const sc=document.createElement('script');sc.src=QRLIB;sc.onload=res;sc.onerror=()=>{qrP=null;rej()};document.head.appendChild(sc)});
+  const code=room.code;
+  qrP.then(()=>{if(!room||room.code!==code)return;const q=window.qrcode(0,'M');q.addData(linkOf(code));q.make();room.qr=q.createSvgTag({cellSize:4,margin:2,scalable:true});renderOnline();onlineStage()}).catch(()=>{});
+  return '';
+}
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let myId=ls.get('stroop-online-id');if(!myId){myId=Math.random().toString(36).slice(2,12);ls.set('stroop-online-id',myId)}
 const inviteCode=((new URLSearchParams(location.search).get('partie')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6))||null;
@@ -623,7 +801,7 @@ function connect(code,asHost,nm){
   if(asHost){
     let saved=null;try{saved=JSON.parse(ls.get('stroop-host-'+code)||'null')}catch(e){}
     hostSt=saved&&saved.host===myId?saved:{v:1,host:myId,phase:'lobby',seed:0,round:0,players:[],kicked:[]};
-    Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});
+    Object.assign(hostSt,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv});
     if(hostSt.phase==='play')hostSt.phase='results';
     let me1=hostSt.players.find(p=>p.id===myId);
     if(!me1)hostSt.players.unshift(me1={id:myId,name,st:'wait',score:0,errs:0});
@@ -699,7 +877,7 @@ function onUp(m){
 }
 function hostLaunch(){
   const S=hostSt;S.round++;S.seed=Math.random()*2**31|0;S.phase='play';
-  Object.assign(S,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd});
+  Object.assign(S,{dur:cfg.dur,lvl:cfg.lvl,dalto:cfg.dalto,sd:cfg.sd,inv:cfg.inv});
   for(const p of S.players){p.st=(p.id===myId||p.st==='ready')&&!p.away?'play':'wait';p.score=0;p.errs=0;p.n=0;p.ab=false}
   clearTimeout(roundT);roundT=setTimeout(()=>{for(const p of S.players)if(p.st==='play')p.st='fin';checkEnd();publishState(true)},((S.sd?300:S.dur)+12)*1000);
   publishState(true);
@@ -719,8 +897,8 @@ function onState(S){
   const meP=S.players.find(p=>p.id===myId);
   if(!room.host&&!meP&&Date.now()-lastHello>3000){lastHello=Date.now();send({t:'hello',name:room.name})}
   if(!room.host&&(phase==='idle'||phase==='ready')&&[30,60,90].includes(+S.dur)&&LV[S.lvl]){
-    const c={dur:+S.dur,lvl:S.lvl,dalto:!!S.dalto,sd:!!S.sd};
-    if(c.dur!==cfg.dur||c.lvl!==cfg.lvl||c.dalto!==cfg.dalto||c.sd!==cfg.sd){Object.assign(cfg,c);applyCfg(true)}}
+    const c={dur:+S.dur,lvl:S.lvl,dalto:S.dalto===true?'rv':(S.dalto in DT?S.dalto:''),sd:!!S.sd,inv:!!S.inv};
+    if(c.dur!==cfg.dur||c.lvl!==cfg.lvl||c.dalto!==cfg.dalto||c.sd!==cfg.sd||c.inv!==cfg.inv){Object.assign(cfg,c);applyCfg(true)}}
   if(S.phase==='play'&&S.round>room.myRound){room.myRound=S.round;if(phase==='ready'&&meP&&meP.st==='play')beginRound(S.seed)}
   if(phase==='ready'&&meP&&meP.st==='wait'&&S.phase==='lobby'&&!room.host)send({t:'ready',on:true});
   renderOnline();
@@ -733,6 +911,7 @@ function onlineAct(a){
   else if(a==='launch')openMic(()=>{phase='ready';stopB.style.display='none';hostLaunch()});
   else if(a==='again')hostAgain();
   else if(a==='leave')quit();
+  else if(a==='qrback'){if(room){room.qrBig=false;onlineStage()}}
   else if(a==='watchnext'){const pl=room&&room.st?room.st.players.filter(p=>p.st==='play'||p.st==='fin'):[];const i=pl.findIndex(p=>p.id===watchId);watchId=pl.length?pl[(i+1)%pl.length].id:null;onlineStage()}
 }
 
@@ -760,11 +939,12 @@ function onlineStage(){
     // pas dans la manche : on regarde l'écran d'un joueur
     const pl=S.players.filter(p=>p.st==='play'||p.st==='fin');
     if(!pl.some(p=>p.id===watchId))watchId=pl[0]?pl[0].id:null;
-    const w=pl.find(p=>p.id===watchId),pal=palOf(S.lvl,!!S.dalto);
-    const c=w&&w.st==='play'&&w.n>0?seqAt(S.seed,w.n-1,pal):null;
-    stage.innerHTML=w?`<p class="lbl" style="margin:0">Tu regardes</p><p class="res" style="margin:0 0 10px">${esc(w.name)} · ${w.score} pt${w.score>1?'s':''}</p>${w.st==='fin'?'<p class="msg">A terminé sa manche.</p>':c?wordHTML(c.w,c.ink,false):'<p class="msg">Ça commence…</p>'}${pl.length>1?'<p style="margin:12px 0 0"><button class="mini" data-a="watchnext">Regarder quelqu\'un d\'autre</button></p>':''}<p class="msg">Tu joueras la prochaine manche.</p>`
+    const w=pl.find(p=>p.id===watchId);
+    const c=w&&w.st==='play'&&w.n>0?seqAt(S.seed,w.n-1,S):null;
+    stage.innerHTML=w?`<p class="lbl" style="margin:0">Tu regardes</p><p class="res" style="margin:0 0 10px">${esc(w.name)} · ${w.score} pt${w.score>1?'s':''}</p>${w.st==='fin'?'<p class="msg">A terminé sa manche.</p>':c?wordHTML(c.w,c.ink,false,S.inv?c.inv:undefined):'<p class="msg">Ça commence…</p>'}${pl.length>1?'<p style="margin:12px 0 0"><button class="mini" data-a="watchnext">Regarder quelqu\'un d\'autre</button></p>':''}<p class="msg">Tu joueras la prochaine manche.</p>`
       :`<p class="res">Manche en cours</p><p class="msg">Tu joueras la prochaine manche.</p>`;return}
   const nReady=S.players.filter(p=>p.st==='ready'&&p.id!==myId).length,nOthers=S.players.length-1;
+  if(room.host&&room.qrBig){stage.innerHTML=`<p class="res" style="margin-bottom:8px">Scanne pour rejoindre</p><div class="qr big">${qrSvg()||'…'}</div><p class="code" style="margin:6px 0 0">${esc(room.code)}</p><p style="margin:10px 0 0"><button class="mini" data-a="qrback">Retour</button></p>`;return}
   if(room.host)stage.innerHTML=`${lostMsg}<p class="res">${nOthers?`${nReady} sur ${nOthers} prêt${nReady>1?'s':''}`:'Invite tes amis'}</p><p class="msg">${nOthers?'Lance quand tout le monde est prêt. Ceux qui ne le sont pas regarderont.':'Envoie le lien en dessous. Tu peux aussi lancer seul.'}</p>`+btn('launch','Lancer la partie');
   else if(phase==='ready')stage.innerHTML=`<div class="word" style="color:#18a058;font-size:64px">Prêt</div><p class="msg">Ton micro est ouvert. L'hôte va lancer la partie, regarde l'écran.</p><p style="margin:12px 0 0"><button class="mini" data-a="unready">Je ne suis plus prêt</button></p>`;
   else stage.innerHTML=`${lostMsg}<p class="res">Salut ${esc(room.name)} !</p><p class="msg">Touche « Je suis prêt » : ça ouvre ton micro. La partie démarre quand l'hôte la lance.</p>`+btn('ready','Je suis prêt');
@@ -785,13 +965,16 @@ function renderOnline(){
   }
   const S=room.st,link=linkOf(room.code);
   let h=`<p style="margin:8px 0 0" class="lbl">Code de la partie</p><div class="code">${esc(room.code)}</div>`;
-  if(room.host&&!room.ended)h+=`<div class="inv"><input readonly id="olink" value="${esc(link)}" aria-label="Lien d'invitation"><button class="btn" data-o="share">Envoyer l'invitation</button><button class="mini" data-o="copy">Copier</button></div>`;
+  if(room.host&&!room.ended){
+    h+=`<div class="inv"><input readonly id="olink" value="${esc(link)}" aria-label="Lien d'invitation"><button class="btn" data-o="share">Envoyer l'invitation</button><button class="mini" data-o="copy">Copier</button></div>`;
+    const q=qrSvg();h+=`<div class="qrrow"><div class="qr" aria-label="QR code du lien d'invitation">${q||'<span class="lbl">QR code…</span>'}</div><p class="hint" style="margin:0">Dans la même pièce ? Les autres scannent ce QR code avec l'appareil photo de leur téléphone.<br><button class="mini" data-o="qrbig" style="margin-top:6px">Afficher en grand</button></p></div>`;
+  }
   if(room.gone)h+=`<p class="hint err">L'hôte s'est déconnecté. On attend son retour…</p>`;
   h+=`<p class="hint" id="ohint">${room.host?'Envoie le lien à tes amis : ils arrivent ici en l\'ouvrant.':'C\'est l\'hôte qui choisit la durée et lance la partie.'}</p>`;
   if(S){
     const list=S.phase==='lobby'?S.players:[...ranked(S),...S.players.filter(p=>p.st!=='fin'&&p.st!=='play')];
     h+=`<ol class="list">${list.map(p=>{const [c,t]=stLabel(p,S);return `<li class="pr${p.id===myId?' me':''}"><span class="rk">${p.id===S.host?'★':''}</span><span><span class="nm">${esc(p.name)}${p.id===myId?' (toi)':''}</span><span class="sc">${p.id===S.host?'hôte':'invité'}</span></span><span class="acts"><span class="st ${c}">${esc(t)}</span>${room.host&&p.id!==myId&&S.phase!=='play'?`<button class="mini" data-o="kick" data-id="${esc(p.id)}">Retirer</button>`:''}</span></li>`}).join('')}</ol>`;
-    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.sd?'mort subite':S.dur+' s par manche'} · ${(LV[S.lvl]||'Normal').toLowerCase()}${S.dalto?' · couleurs pour daltoniens':''}</p>`;
+    h+=`<p class="hint">${S.players.length} joueur${S.players.length>1?'s':''} · ${S.sd?'mort subite':S.dur+' s par manche'} · ${(LV[S.lvl]||'Normal').toLowerCase()}${S.dalto?' · '+(DT[S.dalto===true?'rv':S.dalto]||''):''}${S.inv?' · inversé':''}</p>`;
   }
   h+=`<button class="lnk" data-o="quit">${room.host?'Fermer la partie':'Quitter la partie'}</button>`;
   B.innerHTML=h;
@@ -803,6 +986,7 @@ $('onlBody').addEventListener('click',e=>{
   else if(o==='resume')connect(inviteCode,true);
   else if(o==='quit')quit();
   else if(o==='kick')hostKick(b.dataset.id);
+  else if(o==='qrbig'){if(room){room.qrBig=true;onlineStage();$('right').scrollIntoView({behavior:'smooth',block:'center'})}}
   else if(o==='copy'||o==='share'){
     const link=linkOf(room.code),copy=()=>navigator.clipboard.writeText(link).then(()=>ohint('Lien copié. Colle-le dans un message.')).catch(()=>{const i=$('olink');i.select();ohint('Sélectionne le lien et copie-le.')});
     if(o==='share'&&navigator.share)navigator.share({title:'Test de Stroop',text:`Viens jouer au test de Stroop avec moi ! Partie ${room.code} :`,url:link}).catch(()=>{});else copy();
