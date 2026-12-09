@@ -190,7 +190,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:80
     <div><p class="lbl2">Niveau</p><div class="chips" id="lvls"><button class="chip" data-v="facile">Facile · 4 réponses</button><button class="chip" data-v="normal">Normal</button><button class="chip" data-v="progressif">Progressif · ça monte</button><button class="chip" data-v="difficile">Difficile · le mot bouge</button></div></div>
     <div><p class="lbl2">Mode</p><div class="chips" id="sds"><button class="chip" data-v="0">Chrono</button><button class="chip" data-v="1">Mort subite</button></div></div>
     <div><p class="lbl2">Daltonisme</p><div class="chips" id="daltos"><button class="chip" data-v="">Aucun</button><button class="chip" data-v="rv">Rouge-vert</button><button class="chip" data-v="bj">Bleu-jaune</button></div></div>
-    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="inv">Mode inversé</button><button class="chip" id="focus">Entraînement ciblé</button><button class="chip" id="snd">Son</button></div></div>
+    <div><p class="lbl2">Options</p><div class="chips"><button class="chip" id="inv">Mode inversé</button><button class="chip" id="focus">Entraînement ciblé</button><button class="chip" id="snd">🔊 Son</button><button class="chip" id="vib">📳 Vibrations</button></div></div>
   </div>
   <p class="hint" id="cfgHint"></p>
   <div id="myWords"></div>
@@ -289,7 +289,7 @@ const KL={chiffres:['un','deux','trois','quatre','cinq'],fleches:['haut','droite
 const LABEL={carre:'carré',etoile:'étoile',coeur:'cœur'};
 const lab=n=>LABEL[n]||n;
 const ICON={un:'1',deux:'2',trois:'3',quatre:'4',cinq:'5',haut:'↑',droite:'→',bas:'↓',gauche:'←',rond:'●',carre:'■',triangle:'▲',etoile:'★',coeur:'♥'};
-let cfg={dur:30,lvl:'normal',dalto:'',sd:false,snd:true,inv:false,kind:'couleurs',focus:false};
+let cfg={dur:30,lvl:'normal',dalto:'',sd:false,snd:true,vib:true,inv:false,kind:'couleurs',focus:false};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('stroop-cfg')||'{}'))}catch(e){}
 if(![30,60,90].includes(+cfg.dur))cfg.dur=30;if(!LV[cfg.lvl])cfg.lvl='normal';if(cfg.dalto===true)cfg.dalto='rv';if(!(cfg.dalto in DT))cfg.dalto='';cfg.inv=!!cfg.inv;if(!KINDS[cfg.kind])cfg.kind='couleurs';cfg.focus=!!cfg.focus;
 let PAL=[];
@@ -361,7 +361,7 @@ function applyCfg(fromHost){
   dur=cfg.dur;PAL=palOf(cfg.lvl,cfg.dalto,cfg.kind);
   const pr=(id,f)=>{for(const c of $(id).children)c.setAttribute('aria-pressed',f(c))};
   pr('durs',c=>+c.dataset.d===cfg.dur);pr('lvls',c=>c.dataset.v===cfg.lvl);pr('sds',c=>(c.dataset.v==='1')===cfg.sd);
-  pr('daltos',c=>c.dataset.v===cfg.dalto);pr('kinds',c=>c.dataset.v===cfg.kind);$('daltos').classList.toggle('off',cfg.kind!=='couleurs');$('inv').setAttribute('aria-pressed',cfg.inv);$('focus').setAttribute('aria-pressed',cfg.focus);$('snd').setAttribute('aria-pressed',cfg.snd);
+  pr('daltos',c=>c.dataset.v===cfg.dalto);pr('kinds',c=>c.dataset.v===cfg.kind);$('daltos').classList.toggle('off',cfg.kind!=='couleurs');$('inv').setAttribute('aria-pressed',cfg.inv);$('focus').setAttribute('aria-pressed',cfg.focus);$('snd').setAttribute('aria-pressed',cfg.snd);$('vib').setAttribute('aria-pressed',cfg.vib);$('vib').hidden=!navigator.vibrate;
   $('durs').classList.toggle('off',cfg.sd);
   $('timeLbl').textContent=cfg.sd?'Temps écoulé':'Temps';
   if(phase==='idle')$('time').textContent=cfg.sd?0:dur;
@@ -385,13 +385,19 @@ $('inv').addEventListener('click',()=>setCfg('inv',!cfg.inv));
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setCfg('kind',b.dataset.v)});
 $('focus').addEventListener('click',()=>{if(phase!=='idle'||party)return;cfg.focus=!cfg.focus;applyCfg(mode==='online'&&room&&!room.host)});
 $('snd').addEventListener('click',()=>{cfg.snd=!cfg.snd;applyCfg(mode==='online'&&room&&!room.host);if(cfg.snd){unlockAudio();SND.ok()}});
+$('vib').addEventListener('click',()=>{cfg.vib=!cfg.vib;applyCfg(mode==='online'&&room&&!room.host);if(cfg.vib)vib([60,40,60])});
 $('mtest').addEventListener('click',()=>micTest());
 
 // sons courts (des bips, que la reconnaissance vocale ne prend pas pour des mots)
 let actx=null;
 function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-function beep(f,d=.08,type='sine',v=.07,delay=0){if(!cfg.snd||!actx)return;try{const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const SND={ok:()=>beep(880,.07),bonus:()=>{beep(880,.06);beep(1320,.09,'sine',.07,.07)},bad:()=>beep(150,.16,'square',.05),skip:()=>beep(520,.06,'triangle'),count:()=>beep(600,.09),go:()=>beep(1000,.14),tick:()=>beep(1300,.03,'sine',.04),end:()=>{beep(660,.12);beep(990,.2,'sine',.07,.13)}};
+// volume nettement plus fort : sur téléphone, Chrome baisse les autres sons pendant que le micro écoute
+function beep(f,d=.08,type='sine',v=.07,delay=0){if(!cfg.snd||!actx)return;v=Math.min(.6,v*6);d*=1.4;try{if(actx.state==='suspended')actx.resume();const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+// vibrations : on les sent même quand le son est coupé ou baissé
+const vib=p=>{if(cfg.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const SND0={ok:()=>beep(880,.07),bonus:()=>{beep(880,.06);beep(1320,.09,'sine',.07,.07)},bad:()=>beep(150,.16,'square',.05),skip:()=>beep(520,.06,'triangle'),count:()=>beep(600,.09),go:()=>beep(1000,.14),tick:()=>beep(1300,.03,'sine',.04),end:()=>{beep(660,.12);beep(990,.2,'sine',.07,.13)}};
+const VIB={ok:25,bonus:[25,40,25],bad:[90,50,90],skip:15,go:60,end:[120,60,200]};
+const SND={};for(const k in SND0)SND[k]=()=>{SND0[k]();if(VIB[k])vib(VIB[k])};
 applyCfg();
 
 function micText(s,on){$('micState').textContent='Micro : '+s;$('dot').classList.toggle('on',!!on)}

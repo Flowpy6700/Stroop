@@ -70,7 +70,8 @@ Tes points, tes bonnes réponses, tes erreurs, ton **temps moyen par mot**, ta m
 **Options**
 - **Mode inversé** : de temps en temps (environ un mot sur cinq), la consigne **« Lis le mot »** s'affiche au-dessus du mot. Pour ce mot-là, il faut dire **le mot écrit**, pas la couleur de l'encre. Les deux règles se mélangent pendant toute la partie : c'est très piégeur.
 - **Entraînement ciblé** : les réponses qui te piègent le plus reviennent plus souvent. Voir plus bas.
-- **Son** : un bip pour une bonne réponse, un buzz pour une erreur, le décompte et les 3 dernières secondes.
+- **🔊 Son** : un bip pour une bonne réponse, un buzz pour une erreur, le décompte et les 3 dernières secondes. Pense à monter le volume **multimédia** du téléphone : sur Android, Chrome baisse les autres sons pendant que le micro écoute.
+- **📳 Vibrations** (téléphone) : une petite vibration pour une bonne réponse, une double vibration pour une erreur. On la sent même quand le son est baissé.
 
 **Tester le micro** : dis chaque réponse une fois. Celles que le micro comprend s'allument. Pratique pour repérer un mot mal compris avant de jouer, et pour voir chaque couleur avec son nom. Si un mot n'est pas compris, tu peux l'**ajouter** (voir « Tes mots pour le micro »).
 
